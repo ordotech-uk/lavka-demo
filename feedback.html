@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лавка мёда — отзыв по макету</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f4f6;--sf:#fff;--sf2:#f8f9fa;--line:#e1e4e8;--line2:#eef0f2;--ink:#1a1d21;--mut:#5b6470;--pri:#1d5bd6;--pri-h:#174bb2;--pri-bg:#e9f0fd;--ok:#156f45;--ok-bg:#e5f4ec;--wr:#8f5400;--wr-bg:#fdf1dc;--bd:#b42318;--bd-bg:#fdeceb;--side:#1b2027;--honey:#e3a52a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.top{background:var(--side);color:#fff}
+.top .in{max-width:860px;margin:0 auto;padding:22px 20px 26px;display:flex;gap:14px;align-items:center}
+.top b{display:block;font-size:17px;font-weight:600}.top small{color:#9aa3ad;font-size:13px}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 120px}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 18px}
+.how{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:22px}
+.how ol{margin:6px 0 0;padding-left:20px}.how li{margin:4px 0}
+.btn{height:40px;padding:0 16px;border-radius:7px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--sf2)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:var(--pri-h)}
+.btn.g{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sec{margin:30px 0 12px;display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:19px;font-weight:600}
+.sec span{color:var(--mut);font-size:13.5px}
+.q{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.q.done{border-color:#cfd6df}
+.qh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.qh h3{margin:0;font-size:15.5px;font-weight:600;flex:1;min-width:220px}
+.qh h3 em{font-style:normal;color:var(--mut);font-weight:500;margin-right:6px}
+.qh a{font-size:13.5px;color:var(--pri);text-decoration:none;white-space:nowrap;font-weight:500}
+.q p.d{margin:4px 0 10px;color:var(--mut);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.opt span{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border:1px solid var(--line);border-radius:20px;background:var(--sf);font-size:14px;cursor:pointer}
+.opt input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.opt input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.like input:checked+span{background:var(--ok);border-color:var(--ok)}
+.opt.chg input:checked+span{background:var(--wr);border-color:var(--wr)}
+.opt.no input:checked+span{background:var(--bd);border-color:var(--bd)}
+.chk span::before{content:"";width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;margin-right:8px;opacity:.6}
+.chk input:checked+span::before{background:#fff;opacity:1;box-shadow:inset 0 0 0 3px var(--ink)}
+textarea{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:16px;resize:vertical;background:var(--sf2)}
+textarea:focus{background:var(--sf);outline:2px solid var(--pri);outline-offset:-1px}
+.sw{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap}
+.sw i{display:flex;align-items:flex-end;width:92px;height:52px;border-radius:7px;border:1px solid var(--line);font-style:normal;font-size:11.5px;padding:5px 7px;color:#fff}
+.sample{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0 2px}
+.sample div{border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:var(--sf2)}
+.sample small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);z-index:5}
+.bar .in{max-width:860px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{flex:1;min-width:140px;font-size:13.5px;color:var(--mut)}
+.prog div{height:6px;background:var(--line2);border-radius:3px;margin-top:5px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
+.final{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:26px}
+.final h2{margin:0 0 6px;font-size:19px}
+.final .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input[type=text]{width:100%;height:44px;border:1px solid var(--line);border-radius:7px;padding:0 12px;font-size:16px;background:var(--sf2);margin-top:8px}
+pre{white-space:pre-wrap;background:var(--sf2);border:1px solid var(--line);border-radius:7px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:260px;overflow:auto;display:none;margin-top:14px}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:600px){h1{font-size:22px}.bar .btn{flex:1;justify-content:center}.prog{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 6.4v12.8L15 27.6 4 21.2V8.4z" fill="#e3a52a"/><path d="M15 9l5.2 3v6L15 21l-5.2-3v-6z" fill="#1b2027" opacity=".9"/></svg>
+ <div><b>Лавка мёда — учёт и CRM</b><small>Отзыв по макету системы</small></div>
+</div></header>
+
+<main class="wrap">
+ <h1>Что оставить, что поменять, что убрать</h1>
+ <p class="lead">Отметьте по каждому пункту, как вам. На всё уйдёт 10–15 минут. Писать комментарии необязательно, но они нам очень помогут.</p>
+ <div class="how">
+  <b>Как заполнять</b>
+  <ol>
+   <li>Откройте макет рядом: <a href="./" target="_blank" rel="noopener">ordotech-uk.github.io/lavka-demo</a>. У каждого пункта есть ссылка «Открыть в макете».</li>
+   <li>Выберите вариант: <b style="color:var(--ok)">Нравится</b>, <b style="color:var(--wr)">Поменять</b> или <b style="color:var(--bd)">Не нужно</b>. Если «Поменять» — напишите, как лучше.</li>
+   <li>Внизу нажмите «Отправить в WhatsApp». Ответы придут нам одним сообщением.</li>
+  </ol>
+  <p style="margin:10px 0 0;color:var(--mut);font-size:14px">Ответы сохраняются на этом устройстве — можно закрыть страницу и продолжить позже.</p>
+ </div>
+ <div id="form"></div>
+
+ <section class="final" aria-labelledby="fin">
+  <h2 id="fin">Отправить ответы</h2>
+  <label for="who" style="font-weight:500">Кто заполнял</label>
+  <input type="text" id="who" placeholder="Например: Айбек, руководитель" autocomplete="name">
+  <div class="row">
+   <button class="btn g" id="wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>Отправить в WhatsApp</button>
+   <button class="btn" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>Скопировать текст</button>
+   <button class="btn" id="show">Показать, что отправится</button>
+  </div>
+  <pre id="out" aria-live="polite"></pre>
+ </section>
+</main>
+
+<div class="bar"><div class="in">
+ <div class="prog"><span id="pt">Отвечено 0 из 0</span><div><i id="pb"></i></div></div>
+ <button class="btn p" id="wa2">Отправить в WhatsApp</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const R3=[['like','Нравится'],['chg','Поменять'],['no','Не нужно']];
+const R2=[['like','Нравится'],['chg','Поменять']];
+const S=[
+ {t:'Внешний вид',s:'как система выглядит',q:[
+  {id:'colors',n:'Цвета',d:'Тёмное меню слева, белое рабочее поле, синие кнопки. Медовый цвет — только в логотипе. Цветные метки — для статусов.',sw:1,o:R2,c:'Если поменять — какие цвета хотите? Можно фирменные цвета «Лавки мёда».'},
+  {id:'theme',n:'Светлая или тёмная тема',d:'Сейчас тема включается сама — как настроен компьютер или телефон.',o:[['light','Всегда светлая'],['dark','Всегда тёмная'],['auto','Как на устройстве']]},
+  {id:'font',n:'Шрифт и размер текста',d:'Шрифт Inter — простой и хорошо читается на экране и в таблицах.',sample:1,o:[['like','Нравится'],['big','Крупнее'],['small','Мельче'],['other','Другой шрифт']]},
+  {id:'dense',n:'Плотность таблиц',d:'Сколько строк помещается на экране. Сейчас — средне: строки компактные, но не тесные.',o:[['like','Как сейчас'],['loose','Свободнее, крупнее строки'],['tight','Плотнее, больше строк']]},
+  {id:'money',n:'Как показывать суммы',d:'Как писать деньги в таблицах и на главной.',o:[['som','68 625 сом'],['s','68 625 с'],['bare','68 625 (без валюты)']]},
+  {id:'logo',n:'Логотип и название',d:'Сейчас вверху меню: значок-соты и «Лавка мёда · Учёт и CRM».',o:[['like','Оставить так'],['own','Поставим ваш логотип'],['name','Поменять название']],c:'Если ваш логотип — пришлите файл в WhatsApp.'},
+ ]},
+ {t:'Экраны и функции',s:'как система работает',q:[
+  {id:'home',n:'Главная',h:'dashboard',d:'Заявки за день, сумма к отгрузке, долги клиентов по срокам, очередь «На проверку», товары ниже минимума, уснувшие клиенты.',o:R3,
+   multi:{l:'Что вам важнее всего видеть утром? (можно несколько)',o:['Заявки за день','Сумма к отгрузке','Долги клиентов','Просроченные долги','Остатки ниже минимума','Уснувшие клиенты','Продажи за неделю','Касса и деньги на счету']}},
+  {id:'orders',n:'Список заявок',h:'orders',d:'Заявки с почты, из Sales Doctor и из Telegram-бота — в одном списке. Фильтры по статусу и каналу, поиск.',o:R3},
+  {id:'order',n:'Карточка заявки',h:'order-1051',d:'Строки заказа со штрихкодами, возврат и обмен брака, свободный остаток у нас, условия клиента, оригинал письма, история.',o:R3},
+  {id:'barcode',n:'Спорные штрихкоды',h:'order-1051',d:'У Ат-Башинского 500 г и Горного 500 г один штрихкод на стекло и пластик. Система не угадывает, а просит выбрать тару и запоминает выбор для магазина.',o:[['like','Так правильно'],['chg','Сделаем по-другому']],c:'Как вы сейчас понимаете, стекло или пластик заказала сеть?'},
+  {id:'review',n:'Очередь «На проверку»',h:'review',d:'Всё, что система не смогла разобрать сама: спорный штрихкод, повтор письма, нехватка товара, неизвестный магазин.',o:R3},
+  {id:'invoices',n:'Накладные на день',h:'invoices',d:'Список накладных на маршрут дня, сквозная нумерация, печать пачки одной кнопкой — по 2 экземпляра на листе А4.',o:R3},
+  {id:'print',n:'Печатная форма накладной',h:'invoices',d:'Нажмите «Просмотр» у любой накладной. Форма сделана по образцу вашей накладной № 02934.',o:[['like','Совпадает с нашей'],['chg','Есть отличия']],c:'Что поправить в форме: поля, подписи, реквизиты?'},
+  {id:'qr',n:'Автозаявка с QR-кодом',h:'order-1051',d:'В заявке от сети кнопка «Автозаявка с QR» — лист для сборки на складе с QR-кодом сети.',o:R3},
+  {id:'stock',n:'Остатки',h:'stock',d:'Остаток, резерв под заявки и свободное количество. Отдельно — сырьё и тара, в том числе бочки и вёдра у пчеловодов.',o:R3},
+  {id:'products',n:'Товары и прайс',h:'products',d:'Ваш прайс: штрихкоды, цены, себестоимость и наценка (видят только руководитель и бухгалтер). Дубли штрихкодов подсвечены.',o:R3},
+  {id:'clients',n:'Список клиентов',h:'clients',d:'Сети, маркеты, кафе и рестораны, частные — в одной базе. Долг и его возраст, последний заказ, агент.',o:R3},
+  {id:'client',n:'Карточка клиента',h:'client-globus',d:'Долг, условия клиента, магазины сети, заказы, оплаты, задачи, история. Пример — «Глобус».',o:R3},
+  {id:'sleepy',n:'Правило «уснувший клиент»',h:'dashboard',d:'Клиент не заказывал в 1,5 раза дольше обычного — агенту ставится задача, руководитель видит это на главной.',o:[['like','Правило подходит'],['chg','Другое правило']],c:'Через сколько дней без заказа клиент для вас «уснул»?'},
+  {id:'crm',n:'CRM и задачи',h:'crm',d:'Задачи сотрудникам (в том числе из заметок в прайсе) и воронка новых клиентов: лид → переговоры → договор → первый заказ.',o:R3},
+  {id:'roles',n:'Роли сотрудников',h:'roles',d:'Переключите «Роль» вверху макета. Каждый видит только свою часть: руководитель, бухгалтер, склад, агент, фасовщик, водитель.',o:R3,c:'Кому что можно и нельзя видеть? Например, себестоимость, долги, зарплату.'},
+ ]},
+ {t:'В целом',s:'',q:[
+  {id:'missing',n:'Чего не хватает?',d:'Что вы ожидали увидеть, но не нашли. Любая мелочь важна.',free:1},
+  {id:'extra',n:'Что лишнее?',d:'Что вам точно не понадобится или мешает.',free:1},
+  {id:'go',n:'Двигаемся в этом направлении?',o:[['yes','Да, всё устраивает'],['edits','Да, но с правками'],['redo','Нет, нужно переделать']],c:'Главное, что хотите сказать нам.'},
+ ]},
+];
+const Q=S.flatMap(s=>s.q);
+let A={};try{A=JSON.parse(localStorage.getItem('lavka-fb')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lavka-fb',JSON.stringify(A))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n=0;
+document.getElementById('form').innerHTML=S.map(s=>`<div class="sec"><h2>${s.t}</h2><span>${s.s}</span></div>`+s.q.map(q=>{n++;const a=A[q.id]||{};
+ return `<section class="q" id="q-${q.id}" aria-labelledby="h-${q.id}"><div class="qh"><h3 id="h-${q.id}"><em>${n}.</em>${q.n}</h3>${q.h?`<a href="./#${q.h}" target="_blank" rel="noopener">Открыть в макете ↗</a>`:''}</div>
+ ${q.d?`<p class="d">${q.d}</p>`:''}
+ ${q.sw?`<div class="sw" aria-hidden="true"><i style="background:#1b2027">Меню</i><i style="background:#fff;color:#1a1d21">Рабочее поле</i><i style="background:#1d5bd6">Кнопки</i><i style="background:#e3a52a;color:#1a1d21">Логотип</i><i style="background:#156f45">Статус «ок»</i><i style="background:#8f5400">«Внимание»</i></div>`:''}
+ ${q.sample?`<div class="sample"><div><small>Заголовок</small><b style="font-size:20px;font-weight:600">Заявки</b></div><div><small>Текст таблицы</small>Мёд Ат-Башинский 350 г</div><div><small>Цифры</small><span style="font-variant-numeric:tabular-nums;font-weight:600">19 050 сом</span></div></div>`:''}
+ ${q.o?`<div class="opts" role="radiogroup" aria-labelledby="h-${q.id}">${q.o.map(([v,l])=>`<label class="opt ${v}"><input type="radio" name="${q.id}" value="${v}" ${a.v===v?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
+ ${q.multi?`<p class="d" style="margin:14px 0 0">${q.multi.l}</p><div class="opts">${q.multi.o.map((l,i)=>`<label class="opt chk"><input type="checkbox" data-m="${q.id}" value="${esc(l)}" ${(a.m||[]).includes(l)?'checked':''}><span>${l}</span></label>`).join('')}</div>`:''}
+ <label class="sr" for="c-${q.id}" style="position:absolute;left:-9999px">Комментарий</label><textarea id="c-${q.id}" data-c="${q.id}" rows="${q.free?3:1}" placeholder="${esc(q.c||(q.free?'Напишите здесь':'Комментарий, если есть'))}">${esc(a.c||'')}</textarea></section>`}).join('')).join('');
+
+const label=(q,v)=>{const f=(q.o||[]).find(o=>o[0]===v);return f?f[1]:''};
+function answered(q){const a=A[q.id]||{};return q.free?!!(a.c&&a.c.trim()):!!a.v}
+function prog(){const k=Q.filter(answered).length;document.getElementById('pt').textContent=`Отвечено ${k} из ${Q.length}`;document.getElementById('pb').style.width=k/Q.length*100+'%';Q.forEach(q=>document.getElementById('q-'+q.id).classList.toggle('done',answered(q)))}
+function text(){
+ const who=document.getElementById('who').value.trim();
+ const chg=Q.filter(q=>A[q.id]&&['chg','other','big','small','tight','loose','own','name','redo','edits'].includes(A[q.id].v)).map(q=>q.n);
+ const no=Q.filter(q=>A[q.id]&&A[q.id].v==='no').map(q=>q.n);
+ let t=`ОТЗЫВ ПО МАКЕТУ — Лавка мёда\nЗаполнил: ${who||'—'}\n`;
+ if(chg.length)t+=`\nПоменять: ${chg.join(', ')}`;
+ if(no.length)t+=`\nНе нужно: ${no.join(', ')}`;
+ let i=0;
+ S.forEach(s=>{t+=`\n\n— ${s.t.toUpperCase()} —`;s.q.forEach(q=>{i++;const a=A[q.id]||{};
+  const v=q.free?'':(a.v?label(q,a.v):'не отвечено');
+  t+=`\n${i}. ${q.n}${v?': '+v:''}`;
+  if(a.m&&a.m.length)t+=`\n   Важно утром: ${a.m.join(', ')}`;
+  if(a.c&&a.c.trim())t+=`\n   ${q.free?'':'Комментарий: '}${a.c.trim()}`;
+  else if(q.free)t+=` —`;
+ })});
+ return t;
+}
+let tt;const toast=s=>{const e=document.getElementById('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.type==='radio'){(A[el.name]=A[el.name]||{}).v=el.value;save();prog()}
+ if(el.dataset.m){const a=A[el.dataset.m]=A[el.dataset.m]||{};a.m=[...document.querySelectorAll(`[data-m="${el.dataset.m}"]:checked`)].map(x=>x.value);save()}
+});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.c){(A[el.dataset.c]=A[el.dataset.c]||{}).c=el.value;save();prog();el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}
+ if(el.id==='who'){A._who=el.value;save()}
+});
+const who=document.getElementById('who');who.value=A._who||'';
+function wa(){const k=Q.filter(answered).length;if(!k){toast('Сначала отметьте хотя бы один пункт');return}
+ const url='https://wa.me/?text='+encodeURIComponent(text());const w=window.open(url,'_blank');if(!w)location.href=url}
+document.getElementById('wa').onclick=wa;document.getElementById('wa2').onclick=wa;
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());toast('Текст скопирован — вставьте его в WhatsApp')}catch(e){const o=document.getElementById('out');o.style.display='block';o.textContent=text();toast('Выделите текст ниже и скопируйте')}};
+document.getElementById('show').onclick=()=>{const o=document.getElementById('out');o.style.display='block';o.textContent=text()};
+document.querySelectorAll('textarea').forEach(t=>{if(t.value){t.style.height=t.scrollHeight+2+'px'}});
+prog();
+}
+</script>
+</body>
+</html>
