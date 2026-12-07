@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лавка мёда — учёт и CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: строгая рабочая учётная система, как МойСклад / Odoo — без украшений
+   IDEA: рабочий стол бухгалтера: заявки → проверка → накладные → склад → клиенты
+   PICTURE: сами экраны системы с данными из файлов клиента
+   COLOUR and TYPE: графитовое меню, белые рабочие поля, один синий для действий, медовый только в логотипе; Inter, цифры моноширинные
+   LAYOUT: меню слева, шапка с поиском и ролью, таблицы плотные, на телефоне меню выезжает */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#111418);--sf:light-dark(#fff,#1a1f25);--sf2:light-dark(#f8f9fa,#20262d);
+--line:light-dark(#e1e4e8,#2d343c);--line2:light-dark(#eef0f2,#252b32);
+--ink:light-dark(#1a1d21,#e6e9ed);--mut:light-dark(#5b6470,#9aa4ae);
+--pri:light-dark(#1d5bd6,#5b8ff0);--pri-h:light-dark(#174bb2,#7aa5f4);--pri-bg:light-dark(#e9f0fd,#1b2a45);
+--ok:light-dark(#156f45,#56c693);--ok-bg:light-dark(#e5f4ec,#16332a);
+--wr:light-dark(#8f5400,#f0b44c);--wr-bg:light-dark(#fdf1dc,#3a2c12);
+--bd:light-dark(#b42318,#f28b80);--bd-bg:light-dark(#fdeceb,#3d1c19);
+--ne-bg:light-dark(#eef0f3,#2a3139);--honey:#e3a52a;
+--side:#1b2027;--side-ink:#c3cad3;--side-hi:#2a313a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,td.r,.kpi b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--side) 236px,transparent 236px)}
+aside{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{display:flex;gap:10px;align-items:center;padding:16px 18px 14px;border-bottom:1px solid #2a3038}
+.brand b{display:block;color:#fff;font-size:15px;font-weight:600;line-height:1.2}
+.brand small{color:#8d96a1;font-size:12px}
+nav{padding:8px 10px 16px;flex:1}
+nav h6{margin:16px 10px 6px;font-size:11.5px;font-weight:500;color:#7e8792}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;color:var(--side-ink);text-decoration:none;font-size:13.5px;min-height:36px}
+nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;opacity:.8}
+nav a:hover{background:#232930;color:#fff}
+nav a.on{background:var(--side-hi);color:#fff}
+nav a.on svg{stroke:var(--honey);opacity:1}
+nav a .cnt{margin-left:auto;background:#3a4350;color:#fff;font-size:11.5px;padding:0 7px;border-radius:9px;line-height:19px}
+nav a .cnt.w{background:#8a5a0c}
+nav a .stg{margin-left:auto;font-size:11px;color:#7e8792}
+.side-foot{padding:12px 18px;border-top:1px solid #2a3038;font-size:12px;color:#7e8792}
+.top{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;height:56px}
+.burger{display:none}
+.search{flex:1;max-width:460px;position:relative}
+.search input{width:100%;height:36px;border:1px solid var(--line);background:var(--sf2);border-radius:6px;padding:0 12px 0 34px;font-size:13.5px}
+.search input:focus{outline:2px solid var(--pri);outline-offset:-1px;background:var(--sf)}
+.search svg{position:absolute;left:10px;top:10px;width:16px;height:16px;stroke:var(--mut);fill:none;stroke-width:2}
+.top .sp{flex:1}
+.role{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.role select{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--sf);padding:0 8px;color:var(--ink)}
+.ib{width:36px;height:36px;border:1px solid transparent;background:none;border-radius:6px;display:grid;place-items:center;cursor:pointer;position:relative}
+.ib:hover{background:var(--sf2);border-color:var(--line)}
+.ib svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.ib i{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#d93a2b;border:2px solid var(--sf)}
+.user{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.25}
+.ava{width:32px;height:32px;border-radius:50%;background:#e8d7ae;color:#5a3d00;display:grid;place-items:center;font-weight:600;font-size:13px}
+.user small{color:var(--mut);display:block}
+.demo{background:var(--wr-bg);color:var(--wr);font-size:12.5px;padding:6px 20px;border-bottom:1px solid var(--line)}
+main{padding:22px 24px 48px;max-width:1440px;width:100%}
+@media(max-width:900px){
+.app{grid-template-columns:1fr;background:none}
+.scroll>table{min-width:660px}
+aside{position:fixed;left:0;top:0;z-index:50;width:264px;transform:translateX(-100%);transition:transform .2s}
+.app.open aside{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}
+.burger{display:grid}
+.user div,.role span{display:none}
+.top{padding:0 12px;gap:8px}
+main{padding:16px 14px 40px}
+}
+@media(max-width:560px){.search{display:none}.top .sp{display:block}}
+</style>
+
+<style>
+.ph{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h1{margin:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.ph p{margin:3px 0 0;color:var(--mut);font-size:13.5px}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:6px}.crumb a{color:var(--pri);text-decoration:none}
+.btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--sf2)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:var(--pri-h)}
+.btn.s{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:8px}
+.card>h3{margin:0;padding:13px 16px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px}
+.card>h3 a,.card>h3 .lk{margin-left:auto;font-size:13px;font-weight:500;color:var(--pri);text-decoration:none}
+.cb{padding:14px 16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+@media(max-width:1100px){.g3{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:13px 15px;text-decoration:none;color:inherit;display:block}
+a.kpi:hover{border-color:var(--pri)}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.kpi b{display:block;font-size:24px;font-weight:600;margin:3px 0 2px;letter-spacing:-.01em;white-space:nowrap}
+.kpi small{font-size:12.5px;color:var(--mut)}
+.kpi small.w{color:var(--wr)}.kpi small.bd{color:var(--bd)}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+@media(max-width:760px){.g2e{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:12.5px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--sf2);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+td.nw{white-space:nowrap}
+tbody tr.hv{cursor:pointer}tbody tr.hv:hover td{background:var(--sf2)}
+td a{color:var(--pri);text-decoration:none;font-weight:500}td a:hover{text-decoration:underline}
+td .sub{display:block;font-size:12.5px;color:var(--mut)}
+tfoot td{font-weight:600;background:var(--sf2)}
+.code{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bdg{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;font-size:12.5px;font-weight:500;white-space:nowrap;background:var(--ne-bg)}
+.bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.bdg.i{background:var(--pri-bg);color:var(--pri)}.bdg.o{background:var(--ok-bg);color:var(--ok)}
+.bdg.w{background:var(--wr-bg);color:var(--wr)}.bdg.b{background:var(--bd-bg);color:var(--bd)}
+.bdg.n{color:var(--mut)}.bdg.nd::before{display:none}
+.ch{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.ch svg{width:15px;height:15px;stroke:var(--mut);fill:none;stroke-width:1.8}
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.chip{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:15px;background:var(--sf);cursor:pointer;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+.chip em{font-style:normal;color:var(--mut);margin-left:4px}.chip.on em{color:inherit;opacity:.7}
+.tb input[type=search]{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--sf);width:230px;font-size:13px}
+.tb .sp{flex:1}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-size:13.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--pri);font-weight:500}
+.note{display:flex;gap:10px;padding:11px 14px;border-radius:8px;font-size:13.5px;margin-bottom:14px;border:1px solid}
+.note svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;margin-top:1px}
+.note.w{background:var(--wr-bg);border-color:light-dark(#f1d9a6,#5a4319);color:light-dark(#5c3a00,#f3cf8d)}
+.note.i{background:var(--pri-bg);border-color:light-dark(#c9d9f8,#2b4470);color:light-dark(#173f8f,#b5ccf7)}
+.note.b{background:var(--bd-bg);border-color:light-dark(#f4c7c2,#5c2a25);color:light-dark(#7a1a12,#f6b4ac)}
+.note b{font-weight:600}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 20px}
+.dl div span{display:block;font-size:12.5px;color:var(--mut)}
+.dl div b{font-weight:500}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:11px 16px;border-bottom:1px solid var(--line2)}
+.list li:last-child{border-bottom:0}
+.list .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.list .mt{flex:1}.list .mt b{font-weight:500;display:block}.list .mt span{font-size:12.5px;color:var(--mut)}
+.list .rt{margin-left:auto;text-align:right;white-space:nowrap;font-size:13px}
+.bars .row{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.bars .tr{height:12px;background:var(--ne-bg);border-radius:3px;overflow:hidden}
+.bars .tr i{display:block;height:100%;border-radius:3px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:8px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.cols i{display:block;width:100%;max-width:30px;background:var(--pri);border-radius:3px 3px 0 0;opacity:.85}
+.cols div.we i{background:var(--line)}
+.cols div:last-child i{opacity:1}
+.cols span{font-size:11.5px;color:var(--mut)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+</style>
+
+<div class="app" id="app">
+<aside aria-label="Главное меню">
+ <div class="brand">
+  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2l11 6.4v12.8L15 27.6 4 21.2V8.4z" fill="#e3a52a"/><path d="M15 9l5.2 3v6L15 21l-5.2-3v-6z" fill="#1b2027" opacity=".9"/></svg>
+  <div><b>Лавка мёда</b><small>Учёт и CRM</small></div>
+ </div>
+ <nav id="nav"></nav>
+ <div class="side-foot">Сборка 0.1 · каркас системы</div>
+</aside>
+<div>
+ <header class="top">
+  <button class="ib burger" id="burger" aria-label="Открыть меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <form class="search" id="gsearch" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><label for="gq" class="sr" style="position:absolute;left:-9999px">Поиск</label><input id="gq" type="search" placeholder="Клиент, магазин, № заявки, штрихкод"></form>
+  <div class="sp"></div>
+  <label class="role"><span>Роль</span><select id="role" aria-label="Роль пользователя"><option value="boss">Руководитель</option><option value="acc">Бухгалтер</option><option value="wh">Склад</option><option value="agent">Агент</option></select></label>
+  <button class="ib" aria-label="Уведомления" id="bell"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg><i></i></button>
+  <div class="user"><span class="ava" id="ava">А</span><div><b id="uname">Айбек</b><small id="urole">Руководитель</small></div></div>
+ </header>
+ <div class="demo">Прототип для согласования. Товары, цены и сети взяты из ваших файлов, остальные цифры условные.</div>
+ <main id="main"></main>
+</div>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(15,18,22,.55);z-index:80;display:none;align-items:flex-start;justify-content:center;padding:28px 14px;overflow-y:auto}
+.modal.on{display:flex}
+.mbox{background:var(--sf);border-radius:10px;width:min(920px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.mhead h2{margin:0;font-size:16px;font-weight:600}
+.mhead .sp{flex:1}
+.mbody{padding:18px;background:var(--bg);border-radius:0 0 10px 10px;max-height:calc(100vh - 140px);overflow:auto}
+.sheet{background:#fff;color:#111;width:100%;max-width:794px;margin:0 auto 18px;aspect-ratio:210/297;padding:4.2% 5%;box-shadow:0 1px 4px rgba(0,0,0,.18);font:11px/1.35 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;container-type:inline-size}
+.copy{flex:1;display:flex;flex-direction:column;font-size:max(9px,1.45cqw)}
+.cut{border-top:1px dashed #999;margin:2.2% 0;position:relative}
+.cut span{position:absolute;right:0;top:-.8em;background:#fff;padding-left:6px;color:#888;font-size:9px}
+.copy h4{margin:0 0 4px;text-align:center;font-size:1.35em}
+.copy .meta{display:grid;grid-template-columns:1fr 1fr;gap:1px 18px;margin-bottom:6px}
+.copy .meta div{border-bottom:1px solid #bbb;padding:1px 0}
+.copy table{font-size:1em;border:1px solid #444}
+.copy th,.copy td{border:1px solid #444;padding:2px 4px;background:none;color:#111;font-weight:normal;font-size:1em}
+.copy th{font-weight:bold;text-align:center}
+.copy .sig{display:flex;justify-content:space-between;margin-top:auto;padding-top:10px;gap:20px}
+.copy .sig div{flex:1;border-top:1px solid #444;padding-top:2px;font-size:.9em}
+.copy .tag{float:right;font-size:.85em;color:#555}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b2027;color:#fff;padding:11px 18px;border-radius:8px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:calc(100vw - 28px)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:4px}
+.kcol{background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.kcol h4{margin:2px 4px 10px;font-size:13px;font-weight:600;display:flex;gap:6px}
+.kcol h4 em{font-style:normal;color:var(--mut);font-weight:400}
+.kc{background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.kc b{font-weight:500;display:block;margin-bottom:3px}.kc span{color:var(--mut);font-size:12.5px;display:block}
+.chat{background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.bub{background:var(--sf);border:1px solid var(--line);border-radius:10px 10px 10px 2px;padding:9px 12px;font-size:13.5px;margin-bottom:8px;max-width:95%}
+.bub small{display:block;color:var(--mut);font-size:12px;margin-bottom:3px}
+.bub.me{margin-left:auto;border-radius:10px 10px 2px 10px;background:var(--pri-bg);border-color:transparent}
+.tl{list-style:none;margin:0;padding:0 16px 8px}
+.tl li{position:relative;padding:9px 0 9px 20px;font-size:13px;border-left:1px solid var(--line);margin-left:4px}
+.tl li::before{content:"";position:absolute;left:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:var(--sf);border:2px solid var(--pri)}
+.tl li span{display:block;color:var(--mut);font-size:12px}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--line)}.part{color:var(--wr)}
+.stage{max-width:760px}
+.stage ul{margin:0;padding:0 0 0 18px}.stage li{margin:5px 0}
+select.sm{height:30px;border:1px solid var(--wr);border-radius:6px;background:var(--sf);padding:0 6px;font-size:13px}
+.hl td{background:light-dark(#fffaf0,#2a2415)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:600px){
+ .ph h1{font-size:19px}.ph .acts{margin-left:0;width:100%}
+ .tb input[type=search]{width:100%}
+ .bars .row{grid-template-columns:84px minmax(0,1fr) 78px}
+ select,input{font-size:16px}
+ table{font-size:13px}
+}
+</style>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><div class="mbox"><div class="mhead"><h2 id="mtitle"></h2><span class="sp"></span><span id="macts"></span><button class="ib" data-act="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="mbody" id="mbody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m=n=>Math.round(n).toLocaleString('ru-RU');
+const som=n=>m(n)+' сом';
+const TODAY='07.12.2026';
+
+/* ---------- Иконки ---------- */
+const I={
+home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+inbox:'<path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',
+alert:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/>',
+doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+crm:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+box:'<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>',
+tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.4"/>',
+truck:'<path d="M2 6h11v10H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+jar:'<path d="M8 3h8v3H8zM7 6h10l1 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2V9z"/><path d="M9 13h6"/>',
+cash:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/>',
+esf:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+pay:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+tg:'<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/>',
+key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l2 2M15 7l2 2"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 7l9 6 9-6"/>',
+sd:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/>',
+bot:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 4v4M9 13v.01M15 13v.01"/>',
+hand:'<path d="M5 19l2-6 9-9 3 3-9 9z"/><path d="M14 6l3 3"/>',
+print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+file:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+};
+const ic=(k,c='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${c}">${I[k]}</svg>`;
+
+/* ---------- Справочник товаров (из прайса клиента) ---------- */
+// id: [наименование, марка, штрихкод, цена, себестоимость, остаток, резерв, мин.остаток, ед.]
+const P={
+ab140:['Мёд Ат-Башинский 140 г','ЛМ','47016002',85,50,236,40,120],
+ab200:['Мёд Ат-Башинский 200 г','ЛМ','4700007000206',110,62,188,34,120],
+ab350:['Мёд Ат-Башинский 350 г','ЛМ','4700007000015',170,107,412,72,200],
+ab500s:['Мёд Ат-Башинский 500 г СТ','ЛМ','4700007000213',225,145,96,20,80],
+ab500p:['Мёд Ат-Башинский 500 г ПЛ','ЛМ','4700007000213',225,145,140,10,80],
+ab1000:['Мёд Ат-Башинский 1000 г','ЛМ','4700007000398',405,264,64,8,40],
+ab1500:['Мёд Ат-Башинский 1500 г','ЛМ','4700007000404',595,384,22,4,20],
+g150:['Мёд горный 150 г','ЛМ','47014770',85,52,260,22,120],
+g230:['Мёд горный 230 г','ЛМ','4700007000237',110,71,74,34,100],
+g500s:['Мёд горный 500 г СТ','ЛМ','4700007000251',225,145,118,20,80],
+g500p:['Мёд горный 500 г ПЛ','ЛМ','4700007000251',225,145,90,10,80],
+g800:['Мёд горный 800 г','ЛМ','4700007000077',330,216,58,12,40],
+g1200:['Мёд горный 1200 г','ЛМ','4700007000060',480,312,47,9,30],
+g1600:['Мёд горный 1600 г','ЛМ','4700007000190',600,408,31,9,24],
+gr350:['Мёд гречишный 350 г','ЛМ','4700007000312',170,107,84,6,60],
+mix350:['Мёд мега микс 350 г','ЛМ','4700007000039',260,148,66,6,40],
+or350:['Мёд с грецкими орехами 350 г','ЛМ','4700007000046',260,148,52,12,40],
+im350:['Мёд с имбирём 350 г','ЛМ','4700007000336',250,115,48,12,30],
+pr350:['Мёд с прополисом 350 г','ЛМ','4700007000350',250,115,41,12,30],
+tk350:['Мёд Токтогульский 350 г','ЛМ','4700007000084',250,107,38,0,30],
+es350:['Мёд эспарцетовый 350 г','ЛМ','4700007000084',170,107,120,12,60],
+so150:['Соты в контейнерах 150 г','ЛМ','47016057',120,75,16,10,40],
+imm350:['Иммуносмесь 350 г','ЛМ','4700007000831',250,137,35,0,30],
+gw:['Мёд горный весовой (ведро)','ЛМ','',400,0,186,14,60,'кг'],
+bc230:['Бал Челек горный 230 г','БЧ','',110,71,90,0,40],
+bc500:['Бал Челек горный 500 г','БЧ','',225,145,64,0,40],
+bc1200:['Бал Челек горный 1200 г','БЧ','',480,312,18,0,20],
+};
+const pr=id=>{const a=P[id];return{id,n:a[0],br:a[1],bc:a[2],pr:a[3],cost:a[4],st:a[5],res:a[6],min:a[7],u:a[8]||'шт'}};
+const free=p=>p.st-p.res;
+const BRAND={ЛМ:'Лавка мёда',БЧ:'Бал Челек'};
+
+/* ---------- Клиенты ---------- */
+// t: net | market | horeca | private
+const C=[
+{id:'frunze',n:'Фрунзе',legal:'ЗАО «Азия Ритейл»',t:'net',pay:'Перечисление; ЭСФ',debt:286400,age:24,last:0,freq:2,stores:6,agent:'—',addr:'г. Бишкек, ул. Садырбаева 107 (Фрунзе-14)',mail:'order@ordem.asia.kg',cond:['Заказы приходят на почту в папку «1 ФРУНЗЕ ЗАЯВКИ»','Оплата перечислением, по каждому магазину — «Разбивка выплат»','ЭСФ по каждой накладной']},
+{id:'globus',n:'Глобус',legal:'Сеть «Глобус»',t:'net',pay:'Перечисление; ЭСФ',debt:281080,age:38,last:0,freq:3,stores:17,agent:'—',addr:'17 магазинов, Бишкек и область',cond:['Акт сверки по каждому магазину ежемесячно','Взаимозачёт по маркетингу — условия уточняются','ЭСФ по каждой накладной']},
+{id:'narodny',n:'Народный',legal:'Сеть «Народный»',t:'net',pay:'Перечисление; ЭСФ',debt:154200,age:19,last:1,freq:4,stores:9,agent:'—'},
+{id:'sheker',n:'Шекер',legal:'Сеть «Шекер»',t:'net',pay:'Перечисление; ЭСФ',debt:61300,age:12,last:1,freq:5,stores:4,agent:'—'},
+{id:'bimar',n:'Бимар',legal:'Сеть «Бимар»',t:'net',pay:'Перечисление; ЭСФ',debt:98750,age:33,last:0,freq:4,stores:5,agent:'—'},
+{id:'alma',n:'Алма',legal:'Сеть «Алма»',t:'net',pay:'Перечисление',debt:42100,age:9,last:6,freq:7,stores:3,agent:'—'},
+{id:'markety',n:'ОсОО «Маркеты»',t:'market',pay:'Перечисление; ЭСФ',debt:237060,age:58,last:1,freq:3,agent:'Руслан Курманов'},
+{id:'realist',n:'Реалист',t:'market',pay:'Перечисление; ЭСФ',debt:18400,age:11,last:0,freq:7,agent:'Руслан Курманов',cond:['Только по счёт-фактуре — строго (заметка из прайса)']},
+{id:'greenvalley',n:'Green Valley Токтогула',t:'market',pay:'Наличный; ЭСФ',debt:72035,age:41,last:0,freq:5,agent:'Руслан Курманов'},
+{id:'bosogo',n:'Босого',t:'market',pay:'Наличными',debt:131245,age:52,last:18,freq:7,agent:'Руслан Курманов'},
+{id:'korovka',n:'Коровка Исанова',t:'market',pay:'Наличными',debt:92505,age:46,last:15,freq:7,agent:'Руслан Курманов'},
+{id:'kaymak',n:'Каймак',t:'market',pay:'Наличными',debt:26075,age:27,last:12,freq:7,agent:'Руслан Курманов'},
+{id:'akniet',n:'Акниет 19 Джал',t:'market',pay:'Наличными',debt:6570,age:8,last:3,freq:7,agent:'Руслан Курманов'},
+{id:'duo',n:'ОсОО «ДУО Маркет»',t:'market',pay:'Консигнация',debt:14800,age:16,last:2,freq:7,agent:'Нуржана'},
+{id:'yuna',n:'ОсОО «Юна Маркет»',t:'market',pay:'Наличными',debt:0,age:0,last:26,freq:14,agent:'Нуржана'},
+{id:'alcha',n:'Алча Маркет',t:'market',pay:'Наличными',debt:0,age:0,last:4,freq:7,agent:'Руслан Курманов'},
+{id:'aero',n:'Аэропорт (Назира)',t:'market',pay:'Наличными',debt:0,age:0,last:9,freq:14,agent:'Нуржана',cond:['Отдать Ат-Башинский 1500 г — 3 шт (заметка из прайса)']},
+{id:'koisha',n:'Koisha hotel',t:'horeca',pay:'Перечисление; ЭСФ',debt:9600,age:23,last:23,freq:10,agent:'Нуржана'},
+{id:'pol',n:'Ресторан «Поль»',t:'horeca',pay:'Наличными',debt:0,age:0,last:6,freq:7,agent:'Нуржана',addr:'ул. Тыныстанова 116а'},
+{id:'priv',n:'Частные заказы',t:'private',pay:'Наличными / перевод',debt:0,age:0,last:0,freq:1,agent:'—'},
+];
+const CL=id=>C.find(c=>c.id===id);
+const TYPE={net:'Сеть',market:'Маркет',horeca:'ХоРеКа',private:'Частные'};
+const sleepy=c=>c.t!=='net'&&c.t!=='private'&&c.last>c.freq*1.5;
+
+/* ---------- Заявки ---------- */
+const ST={new:['Новая','i'],review:['На проверку','w'],ok:['Подтверждена','n'],inv:['Накладная','i'],ship:['Отгружена','o'],done:['Закрыта','n']};
+const CH={mail:['Почта','mail'],sd:['Sales Doctor','sd'],bot:['Telegram-бот','bot'],man:['Вручную','hand']};
+const O=[
+{id:1051,d:TODAY,t:'08:14',ch:'mail',c:'frunze',store:'Фрунзе-14',doc:'ЦБ00774197',st:'review',
+ lines:[['es350',12,{auto:'084'}],['ab350',12],['g150',12],['g800',6],['g1200',9],['g1600',9],['ab500?',10,{dup:'213'}],['g230',0,{ret:2}]],
+ src:{subj:'Фрунзе-14 — ЗАО «Азия Ритейл» — Заказ поставщику',from:'order@ordem.asia.kg',folder:'1 ФРУНЗЕ ЗАЯВКИ',file:'01506202210414_07-12-2026.xlsx',multi:'В файле 2 заказа: ЦБ00774197 и ЦБ00774199 — разнесены в № 1051 и № 1050'}},
+{id:1050,d:TODAY,t:'08:14',ch:'mail',c:'frunze',store:'Фрунзе-11 (гипермаркет)',doc:'ЦБ00774199',st:'new',
+ lines:[['ab200',12],['ab350',12],['g230',12],['so150',10],['mix350',6]],
+ src:{subj:'Гипермаркет 11 — ЗАО «Азия Ритейл» — Заказ поставщику',from:'order@ordem.asia.kg',folder:'1 ФРУНЗЕ ЗАЯВКИ',file:'01506202210414_07-12-2026.xlsx',multi:'В файле 2 заказа: ЦБ00774197 и ЦБ00774199'}},
+{id:1049,d:TODAY,t:'08:31',ch:'mail',c:'globus',store:'«Глобус-5» Ак Орго',doc:'ГЛ-118204',st:'ok',lines:[['ab350',10],['g230',10],['or350',6],['im350',6]],src:{subj:'Заказ поставщику — Глобус-5',from:'zakaz@globus.kg',folder:'2 GLOBUS ЗАЯВКИ',file:'zakaz_5_0712.xlsx'}},
+{id:1048,d:TODAY,t:'08:33',ch:'mail',c:'globus',store:'«Глобус-13» Бета 1',doc:'ГЛ-118211',st:'ok',lines:[['ab140',20],['ab1000',4],['g800',6],['pr350',6]],src:{subj:'Заказ поставщику — Глобус-13',from:'zakaz@globus.kg',folder:'2 GLOBUS ЗАЯВКИ',file:'zakaz_13_0712.xlsx'}},
+{id:1047,d:TODAY,t:'09:05',ch:'sd',c:'greenvalley',store:'Green Valley Токтогула',doc:'SD-58213',st:'inv',agent:'Руслан Курманов',lines:[['ab350',10],['g230',10],['so150',4],['ab1500',1]]},
+{id:1046,d:TODAY,t:'09:12',ch:'sd',c:'realist',store:'Реалист',doc:'SD-58219',st:'ok',agent:'Руслан Курманов',lines:[['ab500s',10],['g500p',10],['gr350',6]]},
+{id:1045,d:TODAY,t:'09:40',ch:'bot',c:'pol',store:'Ресторан «Поль», Тыныстанова 116а',st:'new',lines:[['gw',14]],
+ msg:'Здравствуйте. Можно 14кг мёда. На сегодня по возможности. Ресторан поль тыныстанова 116а',fwd:'Мария (бухгалтер)'},
+{id:1044,d:TODAY,t:'10:02',ch:'bot',c:'priv',store:'Частный клиент (самовывоз)',st:'new',lines:[['ab140',10],['ab200',10],['ab350',10],['ab500s',10],['g500s',20],['so150',20]],
+ msg:'Заказ: Ат-Башы 140 — 10, 200 — 10, 350 — 10, 500 — 10. Горный 500 гр 20 шт. Соты 150 гр 20 шт. Сегодня заберёт',fwd:'Мария (бухгалтер)'},
+{id:1043,d:'06.12.2026',t:'16:20',ch:'mail',c:'narodny',store:'Народный №12',doc:'НР-44120',st:'ship',lines:[['ab350',12],['g230',12],['gr350',6]]},
+{id:1042,d:'06.12.2026',t:'15:48',ch:'mail',c:'sheker',store:'Шекер — Джал',doc:'ШК-9031',st:'ship',lines:[['ab200',10],['g150',10],['so150',6]]},
+{id:1041,d:'06.12.2026',t:'14:31',ch:'sd',c:'duo',store:'ОсОО «ДУО Маркет»',doc:'SD-58160',st:'ship',agent:'Нуржана',lines:[['mix350',6],['or350',6],['im350',6],['pr350',6]]},
+{id:1040,d:TODAY,t:'08:47',ch:'mail',c:'bimar',store:'Бимар-3',doc:'БМ-20877',st:'review',dupOf:1036,lines:[['ab350',6],['g230',6]],src:{subj:'Заявка Бимар-3',from:'zakaz@bimar.kg',folder:'5 БИМАР',file:'bimar3.xls.gz'}},
+{id:1039,d:'06.12.2026',t:'11:10',ch:'man',c:'koisha',store:'Koisha hotel',st:'done',lines:[['gw',5],['ab1000',4]]},
+{id:1038,d:'06.12.2026',t:'09:02',ch:'mail',c:'globus',store:'«Глобус-2» Сокулук',doc:'ГЛ-118170',st:'done',lines:[['ab350',8],['g150',12],['bc500',6]]},
+];
+const lp=l=>pr(l[0]==='ab500?'?(l[2]&&l[2].pick)||'ab500s':l[0]);
+const oSum=o=>o.lines.reduce((s,l)=>s+lp(l).pr*l[1],0);
+const OB=id=>O.find(o=>o.id==id);
+const issues=o=>o.lines.filter(l=>l[2]&&l[2].dup&&!l[2].pick).length+(o.dupOf?1:0);
+
+/* ---------- Накладные на день ---------- */
+let INV=[
+{no:'02935',o:1049,st:'К печати'},{no:'02936',o:1048,st:'К печати'},{no:'02937',o:1047,st:'Напечатана'},{no:'02938',o:1046,st:'К печати',esf:1},
+{no:'02939',c:'akniet',store:'Акниет 19 Джал',sum:6570,st:'К печати'},{no:'02940',c:'alcha',store:'Алча Маркет',sum:4980,st:'К печати'},
+{no:'02941',c:'kaymak',store:'Каймак',sum:3995,st:'Напечатана'},{no:'02942',c:'markety',store:'ОсОО «Маркеты»',sum:26550,st:'К печати',esf:1},
+];
+const invInfo=v=>{const o=v.o&&OB(v.o);return o?{c:CL(o.c),store:o.store,sum:oSum(o),lines:o.lines}:{c:CL(v.c),store:v.store,sum:v.sum,lines:null}};
+
+/* ---------- Задачи CRM и воронка ---------- */
+let T=[
+{id:1,c:'aero',txt:'Отдать Мёд Ат-Башинский 1500 г — 3 шт',who:'Гульчоро (водитель)',due:'Сегодня',src:'Заметка в прайсе',done:false},
+{id:2,c:'realist',txt:'Отгружать только по счёт-фактуре — перенесено в постоянные условия клиента',who:'Мария (бухгалтер)',due:'—',src:'Заметка в прайсе',done:true},
+{id:3,c:null,lead:'Фэмили (Токомбаева)',txt:'Отправить каталог продукции',who:'Нуржана (агент)',due:'08.12',src:'Заметка в прайсе',done:false},
+{id:4,c:'kaymak',txt:'Уточнить, что означает заметка «Каймак» в прайсе',who:'Айбек',due:'—',src:'Заметка в прайсе',done:false},
+{id:5,c:'korovka',txt:'Уснувший клиент: 15 дней без заказа, долг 92 505 сом — позвонить',who:'Руслан Курманов (агент)',due:'Сегодня',src:'Авто: уснувший клиент',done:false},
+{id:6,c:'koisha',txt:'Уснувший клиент: 23 дня без заказа — визит агента',who:'Нуржана (агент)',due:'08.12',src:'Авто: уснувший клиент',done:false},
+{id:7,c:'globus',txt:'Акт сверки за ноябрь — отправить в сеть по каждому магазину',who:'Мария (бухгалтер)',due:'10.12',src:'Вручную',done:false},
+{id:8,c:'bosogo',txt:'Уснувший клиент: 18 дней без заказа, долг 131 245 сом',who:'Руслан Курманов (агент)',due:'Сегодня',src:'Авто: уснувший клиент',done:false},
+];
+const LEADS={
+'Лид':[['Кофейня, 2 точки','Входящий звонок · Нуржана'],['Мини-маркет у дома','Визит агента · Руслан Курманов']],
+'Переговоры':[['Фэмили (Токомбаева)','Просит каталог · Нуржана']],
+'Договор':[['Отель, ХоРеКа','Договор + заявка 4 кг на точку · Нуржана']],
+'Первый заказ':[['Сеть кафе, 3 точки','Премия агенту 1000 сом за сеть · Руслан Курманов']],
+};
+
+/* ---------- Очередь «На проверку» ---------- */
+let RV=[
+{k:'bar',o:1051,t:'Спорный штрихкод',d:'4700007000213 — у двух товаров: Ат-Башинский 500 г СТ и 500 г ПЛ. Сеть заказала 10 шт. Нужно выбрать тару.',a:'Открыть заявку'},
+{k:'dup',o:1040,t:'Повтор письма',d:'Заказ БМ-20877 от Бимар-3 уже принят вчера в заявке № 1036. Второй раз не заводим.',a:'Открыть заявку'},
+{k:'stock',o:1050,t:'Нехватка остатка',d:'Соты в контейнерах 150 г: заказано 10, свободно 6. Отгрузить 6 или поставить в фасовку.',a:'Открыть заявку'},
+{k:'store',t:'Неизвестный магазин',d:'Письмо из папки «3 НАРОДНЫЙ заявки»: магазина «Народный №27» нет в справочнике. Добавить в сеть Народный?',a:'Добавить магазин'},
+{k:'price',t:'Дубль штрихкода в прайсе',d:'4700007000084 записан у Токтогульского 350 г (250 сом) и Эспарцетового 350 г (170 сом). По цене строки система выбирает эспарцетовый — нужно подтвердить.',a:'К справочнику'},
+];
+
+/* ---------- Роли ---------- */
+const ROLES={boss:['Айбек','Руководитель','А'],acc:['Мария','Бухгалтер','М'],wh:['Мирбек','Зав. складом','М'],agent:['Руслан Курманов','Торговый агент','Р']};
+const NAV=[
+[null,[['dashboard','Главная','home','*']]],
+['Продажи',[['orders','Заявки','inbox','boss acc wh agent','orders'],['review','На проверку','alert','boss acc','review'],['invoices','Накладные на день','doc','boss acc wh'],['clients','Клиенты','users','boss acc agent'],['crm','CRM и задачи','crm','boss acc agent','tasks']]],
+['Склад и производство',[['stock','Остатки','box','boss acc wh'],['products','Товары и прайс','tag','boss acc wh agent'],['purchases','Закупки','truck','boss acc wh','',1],['packing','Фасовка','jar','boss acc wh','',2]]],
+['Финансы',[['money','Деньги и сверки','cash','boss acc','',2],['esf','ЭСФ','esf','boss acc','',2]]],
+['Персонал и отчёты',[['payroll','Зарплата и KPI','pay','boss acc','',3],['reports','Отчёты в Telegram','tg','boss','',3],['roles','Пользователи и роли','key','boss']]],
+];
+let role='boss';
+
+function navHTML(cur){
+ const cnt={orders:O.filter(o=>o.st==='new'||o.st==='review').length,review:RV.length,tasks:T.filter(t=>!t.done).length};
+ return NAV.map(([h,items])=>{
+  const vis=items.filter(i=>i[3]==='*'||i[3].split(' ').includes(role));
+  if(!vis.length)return'';
+  return(h?`<h6>${h}</h6>`:'')+vis.map(i=>{
+   const on=cur===i[0]||(cur.startsWith('order-')&&i[0]==='orders')||(cur.startsWith('client-')&&i[0]==='clients');
+   const badge=i[4]?`<span class="cnt ${i[4]==='review'?'w':''}">${cnt[i[4]]}</span>`:i[5]?`<span class="stg">этап ${i[5]}</span>`:'';
+   return`<a href="#${i[0]}" class="${on?'on':''}" ${on?'aria-current="page"':''}>${ic(i[2])}<span>${i[1]}</span>${badge}</a>`}).join('')}).join('');
+}
+
+/* ---------- Общие куски ---------- */
+const bdg=st=>`<span class="bdg ${ST[st][1]}">${ST[st][0]}</span>`;
+const chn=ch=>`<span class="ch">${ic(CH[ch][1])}${CH[ch][0]}</span>`;
+const head=(t,p,acts='')=>`<div class="ph"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
+
+function qr(seed,px){ // условный QR-код сети для макета печатной формы
+ const n=25;let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;let out='';
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&r()>.52)out+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return`<svg viewBox="-1 -1 27 27" width="${px}" height="${px}" role="img" aria-label="QR-код сети"><rect x="-1" y="-1" width="27" height="27" fill="#fff"/>${fin(0,0)}${fin(18,0)}${fin(0,18)}${out}</svg>`;
+}
+
+/* ---------- Главная ---------- */
+function vDashboard(){
+ const today=O.filter(o=>o.d===TODAY);
+ const byCh=k=>today.filter(o=>o.ch===k).length;
+ const toShip=O.filter(o=>['new','review','ok','inv'].includes(o.st)).reduce((s,o)=>s+oSum(o),0);
+ const debt=C.reduce((s,c)=>s+c.debt,0), over=C.filter(c=>c.age>30).reduce((s,c)=>s+c.debt,0);
+ const low=Object.keys(P).map(pr).filter(p=>free(p)<p.min);
+ const sl=C.filter(sleepy);
+ const sales=[148,162,0,171,139,188,204,166,0,183,157,212,198,231].map(v=>v*1000);
+ const days=['24','25','26','27','28','29','30','01','02','03','04','05','06','07'];
+ const wk=[2,8];const mx=Math.max(...sales);
+ const ag=[['до 15 дней',C.filter(c=>c.debt&&c.age<=15)],['16–30 дней',C.filter(c=>c.age>15&&c.age<=30)],['31–60 дней',C.filter(c=>c.age>30&&c.age<=60)],['больше 60',C.filter(c=>c.age>60)]].map(([l,a])=>[l,a.reduce((s,c)=>s+c.debt,0)]);
+ const agMax=Math.max(...ag.map(a=>a[1]));const agCol=['var(--ok)','var(--pri)','var(--wr)','var(--bd)'];
+ const att=[...RV.slice(0,3).map(r=>({c:'var(--wr)',t:r.t,s:r.d,h:r.o?'#order-'+r.o:'#review',r:r.o?'№ '+r.o:''})),
+  ...low.slice(0,2).map(p=>({c:'var(--bd)',t:'Ниже минимума: '+p.n,s:`Свободно ${free(p)} ${p.u}, минимум ${p.min}`,h:'#stock',r:''}))];
+ return head('Добрый день, '+ROLES[role][0].split(' ')[0],'Понедельник, 7 декабря · маршрут водителя: Микраши, Джал',`<a class="btn" href="#invoices">${ic('print')}Накладные на день</a><a class="btn p" href="#orders">${ic('inbox')}Заявки</a>`)+
+ `<div class="kpis">
+  <a class="kpi" href="#orders"><span>Заявки сегодня</span><b>${today.length}</b><small>почта ${byCh('mail')} · Sales Doctor ${byCh('sd')} · бот ${byCh('bot')}</small></a>
+  <a class="kpi" href="#invoices"><span>К отгрузке</span><b>${som(toShip)}</b><small>${O.filter(o=>['new','review','ok','inv'].includes(o.st)).length} заявок не отгружено</small></a>
+  <a class="kpi" href="#clients"><span>Долги клиентов</span><b>${som(debt)}</b><small class="bd">старше 30 дней: ${som(over)}</small></a>
+  <a class="kpi" href="#review"><span>На проверку</span><b>${RV.length}</b><small class="w">штрихкоды, повторы, остатки</small></a>
+  <a class="kpi" href="#stock"><span>Ниже мин. остатка</span><b>${low.length}</b><small>позиций — в задание на фасовку</small></a>
+ </div>
+ <div class="grid g2">
+  <div class="card"><h3>Последние заявки<a href="#orders">Все заявки</a></h3><div class="scroll"><table><thead><tr><th>№</th><th>Канал</th><th>Клиент / магазин</th><th class="r">Сумма</th><th>Статус</th></tr></thead><tbody>
+  ${today.slice(0,7).map(o=>`<tr class="hv" data-go="order-${o.id}"><td class="nw"><a href="#order-${o.id}">№ ${o.id}</a><span class="sub">${o.t}</span></td><td>${chn(o.ch)}</td><td>${esc(CL(o.c).n)}<span class="sub">${esc(o.store)}</span></td><td class="r">${som(oSum(o))}</td><td>${bdg(o.st)}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h3>Требует внимания<a href="#review">Очередь</a></h3><ul class="list">${att.map(a=>`<li><span class="dot" style="background:${a.c}"></span><div class="mt"><b><a href="${a.h}" style="color:inherit;text-decoration:none">${esc(a.t)}</a></b><span>${esc(a.s)}</span></div>${a.r?`<span class="rt code">${a.r}</span>`:''}</li>`).join('')}</ul></div>
+ </div>
+ <div class="grid g2e" style="margin-top:16px">
+  <div class="card"><h3>Продажи за 14 дней, сом</h3><div class="cb"><div class="cols">${sales.map((v,i)=>`<div class="${wk.includes(i)?'we':''}" title="${days[i]}: ${v?som(v):'выходной'}"><i style="height:${v?Math.max(4,v/mx*100):2}%"></i><span>${days[i]}</span></div>`).join('')}</div>
+   <div class="legend"><span>Сегодня: <b style="color:var(--ink)">${som(sales[13])}</b></span><span>За 14 дней: <b style="color:var(--ink)">${som(sales.reduce((a,b)=>a+b))}</b></span><span>Воскресенья — без отгрузок</span></div></div></div>
+  <div class="card"><h3>Долги по возрасту</h3><div class="cb bars">${ag.map((a,i)=>`<div class="row"><span>${a[0]}</span><div class="tr"><i style="width:${a[1]/agMax*100}%;background:${agCol[i]}"></i></div><span class="r num" style="text-align:right">${som(a[1])}</span></div>`).join('')}
+   <div class="legend"><span>Возраст считается от даты самой старой неоплаченной накладной</span></div></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Уснувшие клиенты <span class="bdg w nd">${sl.length}</span><a href="#crm">Задачи агентам</a></h3>
+  <div class="scroll"><table><thead><tr><th>Клиент</th><th>Агент</th><th class="r">Обычно заказывает</th><th class="r">Без заказа</th><th class="r">Долг</th><th class="r">Возраст долга</th></tr></thead><tbody>
+  ${sl.map(c=>`<tr class="hv" data-go="client-${c.id}"><td><a href="#client-${c.id}">${esc(c.n)}</a><span class="sub">${TYPE[c.t]}</span></td><td>${esc(c.agent)}</td><td class="r">раз в ${c.freq} дн.</td><td class="r" style="color:var(--wr);font-weight:500">${c.last} дн.</td><td class="r">${c.debt?som(c.debt):'—'}</td><td class="r">${c.debt?c.age+' дн.':'—'}</td></tr>`).join('')}
+  </tbody></table></div><p class="code" style="margin:0;padding:10px 16px;border-top:1px solid var(--line2)">Правило: клиент не заказывал дольше обычного в 1,5 раза — задача агенту и уведомление руководителю.</p></div>`;
+}
+
+/* ---------- Заявки ---------- */
+let of={st:'all',ch:'all',q:''};
+function vOrders(){
+ const f=O.filter(o=>(of.st==='all'||o.st===of.st)&&(of.ch==='all'||o.ch===of.ch)&&(!of.q||(CL(o.c).n+' '+o.store+' '+o.id+' '+(o.doc||'')).toLowerCase().includes(of.q.toLowerCase())));
+ const stC=k=>O.filter(o=>k==='all'||o.st===k).length;
+ return head('Заявки','Почта проверяется каждые 5 минут, Sales Doctor — каждые 10 минут. Последняя проверка: 10:05',`<button class="btn" data-act="upload">${ic('dl')}Загрузить файл заказа</button><button class="btn p" data-act="neworder">${ic('plus')}Новая заявка</button>`)+
+ `<div class="card"><div class="tb">${['all','new','review','ok','inv','ship','done'].map(k=>`<button class="chip ${of.st===k?'on':''}" data-of-st="${k}">${k==='all'?'Все':ST[k][0]}<em>${stC(k)}</em></button>`).join('')}</div>
+ <div class="tb"><label class="code" for="och">Канал</label><select id="och" class="chip" style="padding:0 8px">${[['all','Все каналы'],...Object.entries(CH).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<option value="${k}" ${of.ch===k?'selected':''}>${v}</option>`).join('')}</select><span class="sp"></span><input type="search" id="oq" placeholder="Поиск по заявкам" value="${esc(of.q)}" aria-label="Поиск по заявкам"></div>
+ <div class="scroll"><table><thead><tr><th>№</th><th>Дата</th><th>Канал</th><th>Клиент</th><th>Магазин / точка</th><th>Документ</th><th class="r">Позиций</th><th class="r">Сумма</th><th>Статус</th></tr></thead><tbody>
+ ${f.map(o=>`<tr class="hv ${issues(o)?'hl':''}" data-go="order-${o.id}"><td class="nw"><a href="#order-${o.id}">№ ${o.id}</a></td><td class="nw">${o.d===TODAY?'Сегодня':o.d.slice(0,5)}<span class="sub">${o.t}</span></td><td>${chn(o.ch)}</td><td>${esc(CL(o.c).n)}</td><td>${esc(o.store)}${o.agent?`<span class="sub">агент: ${esc(o.agent)}</span>`:''}</td><td class="code nw">${esc(o.doc||'—')}</td><td class="r">${o.lines.filter(l=>l[1]).length}</td><td class="r">${som(oSum(o))}</td><td>${bdg(o.st)}${issues(o)?`<span class="sub" style="color:var(--wr)">${issues(o)} вопрос</span>`:''}</td></tr>`).join('')||`<tr><td colspan="9" class="empty">Заявок по фильтру нет</td></tr>`}
+ </tbody></table></div></div>`;
+}
+
+function vOrder(id){
+ const o=OB(id);if(!o)return head('Заявка не найдена','');
+ const c=CL(o.c);const open=o.lines.filter(l=>l[2]&&l[2].dup&&!l[2].pick);
+ let i=0;
+ const rows=o.lines.map((l,ix)=>{
+  const p=lp(l);const x=l[2]||{};const fr=free(p);const short=l[1]>fr;
+  let name=esc(p.n),bc=p.bc;
+  if(x.dup){name=`<select class="sm" data-pick="${o.id}:${ix}" aria-label="Выбор тары">${!x.pick?'<option value="">Выберите тару…</option>':''}<option value="ab500s" ${x.pick==='ab500s'?'selected':''}>Мёд Ат-Башинский 500 г СТ</option><option value="ab500p" ${x.pick==='ab500p'?'selected':''}>Мёд Ат-Башинский 500 г ПЛ</option></select>${!x.pick?'<span class="sub" style="color:var(--wr)">Спорный штрихкод — стекло или пластик</span>':''}`}
+  if(x.auto)name+=`<span class="sub">штрихкод у двух товаров — выбран по цене строки</span>`;
+  return`<tr class="${x.dup&&!x.pick?'hl':''}"><td class="r code">${++i}</td><td class="code">${bc||'—'}</td><td>${name}</td><td class="r">${l[1]||'—'}</td><td class="r">${x.ret||''}</td><td class="r">${x.ex||''}</td><td class="r" style="${short?'color:var(--bd);font-weight:500':''}">${fr}</td><td class="r">${m(p.pr)}</td><td class="r">${l[1]?m(p.pr*l[1]):'—'}</td></tr>`}).join('');
+ const conds=(c.cond||[]);
+ const src=o.ch==='bot'?`<div class="chat"><div class="bub"><small>Переслано из WhatsApp · ${esc(o.fwd)}</small>${esc(o.msg)}</div><div class="bub me"><small>Бот заказов</small>Распознал клиента «${esc(c.n)}» и ${o.lines.length} поз. на ${som(oSum(o))}. Заявка № ${o.id} создана.</div></div>`
+  :o.ch==='sd'?`<div class="dl"><div><span>Источник</span><b>Sales Doctor</b></div><div><span>Заказ</span><b>${esc(o.doc)}</b></div><div><span>Агент</span><b>${esc(o.agent)}</b></div><div><span>Склад</span><b>Основной склад</b></div></div>`
+  :o.src?`<div class="dl" style="grid-template-columns:1fr"><div><span>Тема письма</span><b>${esc(o.src.subj)}</b></div><div><span>От</span><b>${esc(o.src.from)}</b></div><div><span>Папка почты</span><b>${esc(o.src.folder)}</b></div><div><span>Вложение</span><b class="ch" style="font-size:14px">${ic('file')}${esc(o.src.file)}</b></div></div>${o.src.multi?`<p class="code" style="margin:10px 0 0">${esc(o.src.multi)}</p>`:''}<button class="btn s" style="margin-top:12px" data-act="orig">Открыть оригинал файла</button>`
+  :'<p class="code" style="margin:0">Заявка внесена вручную.</p>';
+ const hist=[[o.t,o.ch==='mail'?'Письмо прочитано, заказ разобран из файла':o.ch==='sd'?'Заказ получен из Sales Doctor':o.ch==='bot'?'Заказ распознан ботом':'Создана вручную'],
+  ...(o.dupOf?[[o.t,'Найден повтор: такой же заказ уже есть в № '+o.dupOf]]:[]),...(open.length?[[o.t,'Отправлено «На проверку»: спорный штрихкод']]:[]),
+  ...(o.st==='ok'||o.st==='inv'||o.st==='ship'?[['09:20','Подтверждена · Мария']]:[]),...(o.st==='inv'?[['09:24','Накладная выписана']]:[])];
+ const canConfirm=o.st==='new'||(o.st==='review'&&!open.length&&!o.dupOf);
+ return`<div class="crumb"><a href="#orders">Заявки</a> / № ${o.id}</div>`+
+ head(`Заявка № ${o.id} · ${esc(o.store)}`,`${esc(c.n)}${c.legal&&c.legal!==c.n?' · '+esc(c.legal):''} · ${o.d===TODAY?'сегодня':o.d}, ${o.t}`,
+  `${bdg(o.st)}${o.ch==='mail'?`<button class="btn" data-act="autoprint" data-id="${o.id}">${ic('print')}Автозаявка с QR</button>`:''}<button class="btn" data-act="confirm" data-id="${o.id}" ${canConfirm?'':'disabled'}>${ic('check')}Подтвердить</button><button class="btn p" data-act="mkinv" data-id="${o.id}" ${o.st==='ok'?'':'disabled'}>${ic('doc')}Выписать накладную</button>`)+
+ (o.dupOf?`<div class="note b">${ic('alert')}<div><b>Повтор письма.</b> Заказ ${esc(o.doc)} уже принят вчера в заявке № ${o.dupOf}. Каждое письмо принимается один раз — эту заявку можно закрыть как дубль. <button class="btn s" data-act="dupclose" data-id="${o.id}" style="margin-left:6px">Закрыть как дубль</button></div></div>`:'')+
+ (open.length?`<div class="note w">${ic('alert')}<div><b>Нужно ваше решение.</b> Штрихкод 4700007000213 у двух товаров — Ат-Башинский 500 г в стекле и в пластике. Выберите тару в строке, и заявку можно подтвердить.</div></div>`:'')+
+ (conds.length?`<div class="note i">${ic('info')}<div><b>Постоянные условия клиента:</b> ${conds.map(esc).join(' · ')}</div></div>`:'')+
+ `<div class="card" style="margin-bottom:16px"><h3>Позиции · ${BRAND.ЛМ}</h3><div class="scroll"><table><thead><tr><th class="r">№</th><th>Штрихкод</th><th>Товар</th><th class="r">Заказ</th><th class="r">Возврат брака</th><th class="r">Обмен брака</th><th class="r">Свободно у нас</th><th class="r">Цена</th><th class="r">Сумма</th></tr></thead><tbody>${rows}</tbody>
+ <tfoot><tr><td colspan="8">Итого по заявке</td><td class="r">${som(oSum(o))}</td></tr></tfoot></table></div></div>
+ <div class="grid g3"><div class="card"><h3>Источник</h3><div class="cb">${src}</div></div>
+ <div class="card"><h3>Данные заявки</h3><div class="cb dl"><div><span>Канал</span><b>${CH[o.ch][0]}</b></div><div><span>Документ</span><b>${esc(o.doc||'—')}</b></div><div><span>Оплата</span><b>${esc(c.pay)}</b></div><div><span>Долг клиента</span><b style="${c.age>30?'color:var(--bd)':''}">${c.debt?som(c.debt):'нет'}</b></div></div></div>
+ <div class="card"><h3>История</h3><ul class="tl">${hist.map(h=>`<li>${esc(h[1])}<span>${h[0]}</span></li>`).join('')}</ul></div></div>`;
+}
+
+/* ---------- На проверку ---------- */
+function vReview(){
+ return head('На проверку','Сюда попадает всё, что система не смогла разобрать сама. Оригинал письма или файла всегда приложен.')+
+ (RV.length?`<div class="card"><ul class="list">${RV.map((r,i)=>`<li><span class="dot" style="background:${r.k==='dup'?'var(--bd)':'var(--wr)'}"></span><div class="mt"><b>${esc(r.t)}${r.o?` · <span class="code">№ ${r.o}</span>`:''}</b><span>${esc(r.d)}</span></div><span class="rt"><button class="btn s" data-act="rv" data-i="${i}">${esc(r.a)}</button></span></li>`).join('')}</ul></div>`:`<div class="card empty">Очередь пуста — всё разобрано.</div>`);
+}
+
+/* ---------- Накладные ---------- */
+let sel=new Set(INV.filter(v=>v.st==='К печати').map(v=>v.no));
+function vInvoices(){
+ const tot=INV.reduce((s,v)=>s+invInfo(v).sum,0);
+ return head('Накладные на 7 декабря','Сквозная нумерация продолжает текущую: следующая № 02943. Печать — 2 экземпляра на листе А4.',`<button class="btn p" data-act="printpack" ${sel.size?'':'disabled'}>${ic('print')}Печать пачки (${sel.size})</button>`)+
+ `<div class="kpis"><div class="kpi"><span>Накладных</span><b>${INV.length}</b><small>на ${som(tot)}</small></div><div class="kpi"><span>Маршрут</span><b style="font-size:18px;padding:5px 0">Микраши, Джал</b><small>Водитель 1 · неделя 1, понедельник</small></div><div class="kpi"><span>С ЭСФ</span><b>${INV.filter(v=>v.esf||invInfo(v).c.pay.includes('ЭСФ')).length}</b><small>выпишутся по факту принятого</small></div></div>
+ <div class="card"><div class="scroll"><table><thead><tr><th style="width:36px"><input type="checkbox" id="selall" aria-label="Выбрать все" ${sel.size===INV.length?'checked':''}></th><th>№</th><th>Клиент</th><th>Магазин / точка</th><th>Заявка</th><th class="r">Сумма</th><th>ЭСФ</th><th>Статус</th><th></th></tr></thead><tbody>
+ ${INV.map(v=>{const x=invInfo(v);return`<tr><td><input type="checkbox" data-sel="${v.no}" ${sel.has(v.no)?'checked':''} aria-label="Выбрать ${v.no}"></td><td class="nw"><b style="font-weight:500">№ ${v.no}</b></td><td>${esc(x.c.n)}</td><td>${esc(x.store)}</td><td>${v.o?`<a href="#order-${v.o}">№ ${v.o}</a>`:'<span class="code">Sales Doctor</span>'}</td><td class="r">${som(x.sum)}</td><td>${x.c.pay.includes('ЭСФ')?'<span class="bdg i nd">с ЭСФ</span>':'<span class="code">—</span>'}</td><td><span class="bdg ${v.st==='К печати'?'w':v.st==='Подписана'?'o':'i'}">${v.st}</span></td><td><button class="btn s" data-act="prev" data-no="${v.no}">Просмотр</button></td></tr>`}).join('')}
+ </tbody></table></div></div>`;
+}
+function sheetHTML(v){
+ const x=invInfo(v);
+ const lines=x.lines?x.lines.filter(l=>l[1]).map(l=>{const p=lp(l);return[p.n,p.bc,p.u,l[1],p.pr]}):[['Мёд Ат-Башинский 350 г','4700007000015','шт',Math.round(x.sum/170*.5),170],['Мёд горный 230 г','4700007000237','шт',Math.max(1,Math.round((x.sum-Math.round(x.sum/170*.5)*170)/110)),110]];
+ const sum=lines.reduce((s,l)=>s+l[3]*l[4],0);
+ const one=k=>`<div class="copy"><span class="tag">${k}</span><h4>НАКЛАДНАЯ № ${v.no}</h4><div class="meta"><div>От: <b>${TODAY}</b></div><div>Отправитель: <b>ИП Сманалиев М.М.</b></div><div>Кому: <b>${esc(x.c.legal||x.c.n)}</b></div><div>Точка: <b>${esc(x.store)}</b></div><div style="grid-column:1/-1">Адрес: ${esc(x.c.addr||'г. Бишкек')}</div></div>
+ <table><thead><tr><th>№</th><th>Наименование</th><th>Штрихкод</th><th>Ед.</th><th>Кол</th><th>Цена</th><th>Итого</th><th>Обмен</th></tr></thead><tbody>${lines.map((l,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${esc(l[0])}</td><td>${l[1]}</td><td style="text-align:center">${l[2]}</td><td style="text-align:right">${l[3]}</td><td style="text-align:right">${l[4]}</td><td style="text-align:right">${l[3]*l[4]}</td><td></td></tr>`).join('')}<tr><td colspan="6" style="text-align:right"><b>Итого</b></td><td style="text-align:right"><b>${sum}</b></td><td></td></tr></tbody></table>
+ <div class="sig"><div>Отпустил ______________ М.П.</div><div>Получил (покупатель) ______________</div></div></div>`;
+ return`<div class="sheet">${one('Экземпляр 1 — покупателю')}<div class="cut"><span>линия отреза</span></div>${one('Экземпляр 2 — склад / водитель')}</div>`;
+}
+
+/* ---------- Склад ---------- */
+let stTab='prod';
+function vStock(){
+ const ps=Object.keys(P).map(pr);
+ const prod=`<div class="scroll"><table><thead><tr><th>Товар</th><th>Марка</th><th>Штрихкод</th><th class="r">Остаток</th><th class="r">В резерве</th><th class="r">Свободно</th><th class="r">Мин.</th><th>Состояние</th></tr></thead><tbody>
+ ${ps.map(p=>{const f=free(p);const s=f<=0?['Нет','b']:f<p.min?['Мало','w']:['Норма','o'];return`<tr class="${f<p.min?'hl':''}"><td>${esc(p.n)}</td><td>${BRAND[p.br]}</td><td class="code">${p.bc||'—'}</td><td class="r">${m(p.st)} ${p.u}</td><td class="r">${p.res||'—'}</td><td class="r" style="font-weight:600">${m(f)}</td><td class="r">${p.min}</td><td><span class="bdg ${s[1]}">${s[0]}</span></td></tr>`}).join('')}</tbody></table></div>`;
+ const raw=`<div class="scroll"><table><thead><tr><th>Сырьё</th><th>Поставщик последней партии</th><th class="r">Остаток, кг</th><th class="r">Цена закупки</th><th>Хранение</th></tr></thead><tbody>
+ <tr><td>Мёд эспарцетовый</td><td>Турат</td><td class="r">2 840</td><td class="r">330 сом/кг</td><td>Бочки</td></tr><tr><td>Мёд горный</td><td>Нурбек</td><td class="r">1 120</td><td class="r">300 сом/кг</td><td>Бочки</td></tr><tr><td>Соты, полурамки</td><td>Влад</td><td class="r">210</td><td class="r">420 сом/кг</td><td>Полурамки</td></tr><tr><td>Перговая сушь</td><td>Ильяс</td><td class="r">48</td><td class="r">500 сом/кг</td><td>Короба</td></tr></tbody></table></div>`;
+ const tara=`<div class="scroll"><table><thead><tr><th>Тара</th><th class="r">На складе</th><th class="r">У пчеловодов (возвратная)</th><th>Кто должен вернуть</th></tr></thead><tbody>
+ <tr><td>Бочки и вёдра</td><td class="r">64</td><td class="r">38</td><td>Рыскулбек, Турат, Нурбек</td></tr><tr><td>Даданы (рамки 400 г)</td><td class="r">120</td><td class="r">45</td><td>Влад</td></tr><tr><td>Полурамки (200 г)</td><td class="r">300</td><td class="r">80</td><td>Влад, Жаныбек</td></tr><tr><td>Банка 350 г стекло</td><td class="r">1 450</td><td class="r">—</td><td>—</td></tr><tr><td>Банка 500 г пластик</td><td class="r">880</td><td class="r">—</td><td>—</td></tr></tbody></table></div>`;
+ return head('Остатки','Свободно = остаток минус резерв под подтверждённые заявки. Накладную нельзя выписать сверх свободного остатка.',`<button class="btn">${ic('box')}Инвентаризация</button><button class="btn">Перемещение</button><button class="btn">Списание / брак</button>`)+
+ `<div class="tabs" role="tablist">${[['prod','Готовая продукция'],['raw','Сырьё'],['tara','Тара']].map(([k,l])=>`<button role="tab" aria-selected="${stTab===k}" class="${stTab===k?'on':''}" data-st-tab="${k}">${l}</button>`).join('')}</div>
+ <div class="card">${stTab==='prod'?prod:stTab==='raw'?raw:tara}</div>`;
+}
+
+/* ---------- Товары и прайс ---------- */
+let brF='all';
+function vProducts(){
+ const ps=Object.keys(P).map(pr).filter(p=>brF==='all'||p.br===brF);
+ const bcCount={};Object.keys(P).map(pr).forEach(p=>{if(p.bc)bcCount[p.bc]=(bcCount[p.bc]||0)+1});
+ return head('Товары и прайс','Перенесено из листа «Прайс». Себестоимость и наценка видны только руководителю и бухгалтеру.',`<button class="btn">${ic('dl')}Выгрузить в Excel</button><button class="btn p">${ic('plus')}Товар</button>`)+
+ `<div class="note w">${ic('alert')}<div><b>3 штрихкода записаны у двух товаров.</b> 4700007000213 и 4700007000251 — одинаковые для стекла и пластика, 4700007000084 — у Токтогульского и Эспарцетового. Такие строки в заявках сетей система не угадывает, а отправляет вам на выбор.</div></div>
+ <div class="card"><div class="tb">${[['all','Все марки'],['ЛМ','Лавка мёда'],['БЧ','Бал Челек'],['АД','Ар Дайым']].map(([k,l])=>`<button class="chip ${brF===k?'on':''}" data-br="${k}">${l}</button>`).join('')}</div>
+ <div class="scroll"><table><thead><tr><th>Наименование</th><th>Марка</th><th>Штрихкод</th><th>Ед.</th><th class="r">Цена</th>${role==='boss'||role==='acc'?'<th class="r">Себестоимость</th><th class="r">Наценка</th>':''}</tr></thead><tbody>
+ ${ps.length?ps.map(p=>`<tr class="${bcCount[p.bc]>1?'hl':''}"><td>${esc(p.n)}</td><td>${BRAND[p.br]}</td><td class="code">${p.bc||'—'}${bcCount[p.bc]>1?' <span class="bdg w nd">дубль</span>':''}</td><td>${p.u}</td><td class="r">${m(p.pr)}</td>${role==='boss'||role==='acc'?`<td class="r">${p.cost?m(p.cost):'—'}</td><td class="r">${p.cost?Math.round((p.pr-p.cost)/p.cost*100)+'%':'—'}</td>`:''}</tr>`).join(''):`<tr><td colspan="7" class="empty">Товары марки «Ар Дайым» появятся после переноса файла «Фрунзе — Ар Дайым»</td></tr>`}
+ </tbody></table></div></div>`;
+}
+
+/* ---------- Клиенты ---------- */
+let cf='all',cq='';
+function vClients(){
+ const f=C.filter(c=>(cf==='all'||(cf==='sleep'?sleepy(c):c.t===cf))&&(!cq||(c.n+' '+(c.legal||'')).toLowerCase().includes(cq.toLowerCase())));
+ const n=k=>C.filter(c=>k==='all'||(k==='sleep'?sleepy(c):c.t===k)).length;
+ return head('Клиенты','Сети с магазинами, маркеты, кафе и рестораны, частные заказы — в одной базе.',`<button class="btn p">${ic('plus')}Клиент</button>`)+
+ `<div class="card"><div class="tb">${[['all','Все'],['net','Сети'],['market','Маркеты'],['horeca','ХоРеКа'],['private','Частные'],['sleep','Уснувшие']].map(([k,l])=>`<button class="chip ${cf===k?'on':''}" data-cf="${k}">${l}<em>${n(k)}</em></button>`).join('')}<span class="sp"></span><input type="search" id="cq" placeholder="Поиск клиента" value="${esc(cq)}" aria-label="Поиск клиента"></div>
+ <div class="scroll"><table><thead><tr><th>Клиент</th><th>Тип</th><th>Оплата</th><th>Агент</th><th class="r">Последний заказ</th><th class="r">Долг</th><th class="r">Возраст долга</th></tr></thead><tbody>
+ ${f.map(c=>`<tr class="hv" data-go="client-${c.id}"><td><a href="#client-${c.id}">${esc(c.n)}</a>${c.legal&&c.legal!==c.n?`<span class="sub">${esc(c.legal)}</span>`:''}${c.stores?`<span class="sub">${c.stores} магазинов</span>`:''}</td><td>${TYPE[c.t]}${sleepy(c)?' <span class="bdg w nd">уснул</span>':''}</td><td>${esc(c.pay)}</td><td>${esc(c.agent)}</td><td class="r">${c.last===0?'сегодня':c.last+' дн. назад'}</td><td class="r">${c.debt?som(c.debt):'—'}</td><td class="r" style="${c.age>30?'color:var(--bd);font-weight:500':''}">${c.debt?c.age+' дн.':'—'}</td></tr>`).join('')||`<tr><td colspan="7" class="empty">Никого не нашли</td></tr>`}
+ </tbody></table></div></div>`;
+}
+let ctab='orders';
+function vClient(id){
+ const c=CL(id);if(!c)return head('Клиент не найден','');
+ const os=O.filter(o=>o.c===id);const ts=T.filter(t=>t.c===id);
+ const globusStores=[['«Глобус-1»',54869,'03.12'],['«Глобус-2» Сокулук',25859,'06.12'],['«Глобус-3» Л. Толстого',4065,'02.12'],['«Глобус-4» ТЭЦ',13279,'04.12'],['«Глобус-5» Ак Орго',35434,'07.12'],['«Глобус-6» Кок Жар',13461,'01.12'],['«Глобус-7» Тунгуч',39309,'05.12'],['«Глобус-8» Ак Босого',12605,'04.12'],['«Глобус-9» Джал',1810,'06.12'],['«Глобус-12» Бета 2',50652,'03.12'],['«Глобус-13» Бета 1',24873,'07.12'],['«Глобус-17» Токмок',4864,'28.11']];
+ const tabs=[['orders','Заказы'],...(c.t==='net'?[['stores','Магазины']]:[]),['pays','Оплаты и долг'],['tasks','Задачи'],['hist','История']];
+ let body='';
+ if(ctab==='orders')body=`<div class="scroll"><table><thead><tr><th>№</th><th>Дата</th><th>Магазин</th><th>Канал</th><th class="r">Сумма</th><th>Статус</th></tr></thead><tbody>${os.length?os.map(o=>`<tr class="hv" data-go="order-${o.id}"><td><a href="#order-${o.id}">№ ${o.id}</a></td><td>${o.d.slice(0,5)}</td><td>${esc(o.store)}</td><td>${chn(o.ch)}</td><td class="r">${som(oSum(o))}</td><td>${bdg(o.st)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Заказы появятся после переноса истории из Excel</td></tr>'}</tbody></table></div>`;
+ if(ctab==='stores')body=id==='globus'?`<div class="scroll"><table><thead><tr><th>Магазин</th><th class="r">Последняя поставка</th><th class="r">Сальдо на сегодня</th></tr></thead><tbody>${globusStores.map(s=>`<tr><td>${s[0]}</td><td class="r">${s[2]}</td><td class="r">${som(s[1])}</td></tr>`).join('')}</tbody><tfoot><tr><td>Итого по 12 из 17 магазинов</td><td></td><td class="r">${som(globusStores.reduce((a,s)=>a+s[1],0))}</td></tr></tfoot></table></div>`:`<div class="empty">Магазины сети перенесём из листа «Точки» файла сети.</div>`;
+ if(ctab==='pays'){const b=[[0.35,'до 15 дней'],[0.25,'16–30 дней'],[0.4,'31–60 дней']];body=c.debt?`<div class="cb bars">${b.map(([k,l],i)=>`<div class="row"><span>${l}</span><div class="tr"><i style="width:${k*100}%;background:${['var(--ok)','var(--wr)','var(--bd)'][i]}"></i></div><span class="num" style="text-align:right">${som(c.debt*k)}</span></div>`).join('')}<p class="code" style="margin:12px 0 0">Оплаты из выписки МБанка и «Разбивок выплат» сети разносятся по накладным автоматически (этап 2).</p></div>`:'<div class="empty">Долга нет</div>'}
+ if(ctab==='tasks')body=ts.length?`<ul class="list">${ts.map(t=>`<li><span class="dot" style="background:${t.done?'var(--ok)':'var(--wr)'}"></span><div class="mt"><b>${esc(t.txt)}</b><span>${esc(t.who)} · ${esc(t.src)}</span></div><span class="rt">${esc(t.due)}</span></li>`).join('')}</ul>`:'<div class="empty">Задач нет</div>';
+ if(ctab==='hist')body=`<ul class="tl" style="padding-top:8px"><li>Клиент перенесён из файла «${c.t==='net'?esc(c.n)+'-2026':'МАРКЕТЫ-2026'}»<span>Перенос данных</span></li>${os.slice(0,3).map(o=>`<li>Заявка № ${o.id} на ${som(oSum(o))}<span>${o.d.slice(0,5)}, ${o.t}</span></li>`).join('')}</ul>`;
+ return`<div class="crumb"><a href="#clients">Клиенты</a> / ${esc(c.n)}</div>`+
+ head(esc(c.n),`${TYPE[c.t]}${c.legal&&c.legal!==c.n?' · '+esc(c.legal):''}${c.stores?' · '+c.stores+' магазинов':''}`,`<button class="btn">${ic('doc')}Акт сверки</button><button class="btn">${ic('esf')}Счёт на оплату</button><button class="btn p" data-act="addtask" data-c="${c.id}">${ic('plus')}Задача</button>`)+
+ (sleepy(c)?`<div class="note w">${ic('alert')}<div><b>Клиент уснул.</b> Обычно заказывает раз в ${c.freq} дн., последний заказ ${c.last} дн. назад. Агенту ${esc(c.agent)} поставлена задача.</div></div>`:'')+
+ `<div class="kpis"><div class="kpi"><span>Долг</span><b>${c.debt?som(c.debt):'—'}</b><small class="${c.age>30?'bd':''}">${c.debt?'самому старому '+c.age+' дн.':'оплачено'}</small></div><div class="kpi"><span>Последний заказ</span><b>${c.last===0?'Сегодня':c.last+' дн.'}</b><small>обычно раз в ${c.freq} дн.</small></div><div class="kpi"><span>Оплата</span><b style="font-size:16px;padding:6px 0">${esc(c.pay)}</b><small>агент: ${esc(c.agent)}</small></div></div>
+ <div class="grid g2"><div class="card"><div class="tabs" style="margin:0;padding:0 8px" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${ctab===k}" class="${ctab===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div>${body}</div>
+ <div class="grid" style="align-content:start"><div class="card"><h3>Постоянные условия</h3><div class="cb">${(c.cond||[]).length?`<ul style="margin:0;padding-left:18px">${c.cond.map(x=>`<li style="margin:4px 0">${esc(x)}</li>`).join('')}</ul><p class="code" style="margin:10px 0 0">Показываются при каждой заявке этого клиента.</p>`:'<span class="code">Условия ещё не внесены</span>'}</div></div>
+ <div class="card"><h3>Реквизиты и контакты</h3><div class="cb dl" style="grid-template-columns:1fr"><div><span>Юр. название</span><b>${esc(c.legal||c.n)}</b></div><div><span>Адрес</span><b>${esc(c.addr||'—')}</b></div>${c.mail?`<div><span>Почта заказов</span><b>${esc(c.mail)}</b></div>`:''}<div><span>Договор и файлы</span><b>Будут загружены при переносе</b></div></div></div></div></div>`;
+}
+
+/* ---------- CRM ---------- */
+function vCrm(){
+ const open=T.filter(t=>!t.done);
+ return head('CRM и задачи','Заметки из прайса перенесены в задачи. Задачи по уснувшим клиентам ставятся сами.',`<button class="btn p" data-act="addtask">${ic('plus')}Задача</button>`)+
+ `<div class="card" style="margin-bottom:16px"><h3>Задачи <span class="bdg i nd">${open.length} открыто</span></h3><div class="scroll"><table><thead><tr><th style="width:36px"></th><th>Задача</th><th>Клиент</th><th>Ответственный</th><th>Откуда</th><th>Срок</th></tr></thead><tbody>
+ ${T.map(t=>{const c=t.c&&CL(t.c);return`<tr style="${t.done?'opacity:.55':''}"><td><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} aria-label="Выполнено"></td><td style="${t.done?'text-decoration:line-through':''}">${esc(t.txt)}</td><td>${c?`<a href="#client-${c.id}">${esc(c.n)}</a>`:esc(t.lead)+'<span class="sub">лид</span>'}</td><td>${esc(t.who)}</td><td><span class="bdg ${t.src.startsWith('Авто')?'w':'n'} nd">${esc(t.src)}</span></td><td class="nw" style="${t.due==='Сегодня'&&!t.done?'color:var(--bd);font-weight:500':''}">${esc(t.due)}</td></tr>`}).join('')}
+ </tbody></table></div></div>
+ <div class="card"><h3>Воронка новых клиентов</h3><div class="cb"><div class="kan">${Object.entries(LEADS).map(([k,a])=>`<div class="kcol"><h4>${k}<em>${a.length}</em></h4>${a.map(x=>`<div class="kc"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`).join('')}</div>
+ <p class="code" style="margin:12px 0 0">Премия по ХоРеКа считается сама: 500 сом за точку, 1000 сом за сеть от 3 точек — при договоре и заявке от 4 кг на точку.</p></div></div>`;
+}
+
+/* ---------- Пользователи и роли ---------- */
+function vRoles(){
+ const U=[['Айбек','Руководитель','Все разделы'],['Мария','Бухгалтер','Заявки, накладные, деньги, ЭСФ, зарплата'],['Мирбек','Склад','Остатки, накладные, приёмка, фасовка'],['Руслан Курманов','Агент','Свои клиенты и заявки'],['Нуржана','Агент','Свои клиенты и заявки'],['Айша','Фасовщик','Ввод выработки с телефона'],['Гульчоро','Водитель','Накладные своего маршрута']];
+ const MX=[['Заявки','yes','yes','part','part','no'],['Накладные','yes','yes','yes','no','no'],['Остатки','yes','yes','yes','part','no'],['Себестоимость','yes','yes','no','no','no'],['Клиенты и CRM','yes','yes','no','part','no'],['Деньги и сверки','yes','yes','no','no','no'],['Зарплата','yes','yes','no','part','part'],['Закрытие месяца','yes','no','no','no','no']];
+ const sym={yes:'✓',part:'своё',no:'—'};
+ return head('Пользователи и роли','До 30 пользователей. У каждого свой вход, каждый видит только свою часть. Все изменения пишутся в журнал.',`<button class="btn p">${ic('plus')}Пользователь</button>`)+
+ `<div class="grid g2"><div class="card"><h3>Пользователи</h3><div class="scroll"><table><thead><tr><th>Сотрудник</th><th>Роль</th><th>Доступ</th><th>Вход</th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u[0])}</td><td><span class="bdg n nd">${u[1]}</span></td><td>${u[2]}</td><td><span class="bdg o">активен</span></td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Права по ролям</h3><div class="scroll"><table class="mx"><thead><tr><th>Раздел</th><th>Рук.</th><th>Бух.</th><th>Склад</th><th>Агент</th><th>Фас.</th></tr></thead><tbody>${MX.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${v}">${sym[v]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+/* ---------- Разделы следующих этапов ---------- */
+const STAGE={
+purchases:[1,'Закупки у пчеловодов','Замена файла «ЗАКУПЫ 2026» и бумажного журнала приёмки.',['Приёмка мёда у пчеловода: вес, цена, расчёт, долг','Учёт возвратной тары: бочки, вёдра, даданы, полурамки — и долг по таре','История закупок по каждому поставщику','Закупочный акт по образцу клиента'],'Остатки сырья и тары сходятся с пересчётом после недели работы'],
+packing:[2,'Фасовка и себестоимость','Замена бумажного журнала фасовки и листа «ЦЕНА ФАСОВКИ».',['Задание на фасовку по заявкам и минимальным остаткам','Ввод выработки с телефона с фото партии, подтверждение зав. складом','Списание мёда, тары, этикеток и добавок по техкарте','Себестоимость партии и товара, сдельная оплата за партию'],'Сдельная часть за месяц совпадает с расчётом бухгалтера до сома'],
+money:[2,'Деньги и сверки','Оплаты, касса, долги и акты сверки — без ручного переноса.',['Загрузка выписки МБанка и «Разбивок выплат» сетей — разноска по накладным сама','Касса и кассовые ордера, расходы с фото чека','Долги клиентов с возрастом и долги поставщикам','Акт сверки по сети и каждому магазину с ретро-бонусом, маркетингом, возвратами — Excel и PDF'],'Выписка за неделю разнесена; акт сверки с сетью совпал с бухгалтером по каждому магазину'],
+esf:[2,'ЭСФ','Больше не переписывать накладные на esf.salyk.kg руками.',['ЭСФ по каждой накладной с отметкой «с ЭСФ» по факту принятого товара','Файл для кнопки «Загрузить файл» на портале — подписывает бухгалтер своей ЭЦП','Корректировочные ЭСФ по возвратам','Реестр ЭСФ'],'ЭСФ за реальный день оформлены из данных системы и подписаны'],
+payroll:[3,'Зарплата и KPI','Замена файла «Рабочие ЗП 2026».',['Табель из HikCentral автоматически','Оклад по дням, сдельная фасовка, проценты агентам по таблице ставок','Штраф за опоздание считается сам, руководитель может снять','Авансы, ведомость, расчётный листок сотруднику в Telegram','KPI: план и факт по каждому сотруднику'],'Ведомость за месяц совпадает с «Рабочие ЗП» по каждому сотруднику до сома'],
+reports:[3,'Отчёты в Telegram','Руководитель видит бизнес, не открывая систему.',['План дня в 08:00, итоги в 20:00, итоги недели и месяца','Тревоги сразу: сервис недоступен, крупный долг, нехватка остатка','Команды боту: «Продажи», «Долги», «Остатки», «Касса», «Клиент»','Сотрудникам — их задачи и заработок'],'3 рабочих дня подряд отчёты приходят вовремя и совпадают с системой'],
+};
+function vStage(k){const s=STAGE[k];return head(s[1],s[2],`<span class="bdg i nd">Этап ${s[0]}</span>`)+
+ `<div class="card stage"><h3>Что будет в разделе</h3><div class="cb"><ul>${s[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="cb" style="border-top:1px solid var(--line2)"><span class="code">Готово, когда</span><div style="font-weight:500;margin-top:2px">${esc(s[4])}</div></div></div>`}
+
+/* ---------- Роутер ---------- */
+const V={dashboard:vDashboard,orders:vOrders,review:vReview,invoices:vInvoices,stock:vStock,products:vProducts,clients:vClients,crm:vCrm,roles:vRoles};
+let cur='dashboard';
+function render(){
+ const h=(location.hash||'#dashboard').slice(1);cur=h;
+ let html;
+ if(h.startsWith('order-'))html=vOrder(+h.slice(6));
+ else if(h.startsWith('client-'))html=vClient(h.slice(7));
+ else if(V[h])html=V[h]();else if(STAGE[h])html=vStage(h);else{cur='dashboard';html=vDashboard()}
+ $('#main').innerHTML=html;$('#nav').innerHTML=navHTML(cur);
+ $('#app').classList.remove('open');
+}
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+addEventListener('hashchange',()=>{ctab='orders';render();scrollTo(0,0)});
+
+/* ---------- Модалка и уведомления ---------- */
+let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function modal(title,body,acts=''){$('#mtitle').textContent=title;$('#mbody').innerHTML=body;$('#macts').innerHTML=acts;$('#modal').classList.add('on');$('#modal .ib').focus()}
+function closeM(){$('#modal').classList.remove('on')}
+
+function autoSheet(o){const c=CL(o.c);return`<div class="sheet"><div class="copy"><div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><div><h4 style="text-align:left">Заказ поставщику № ${esc(o.doc)} от ${o.d}</h4><div>Поставщик: <b>СМАНАЛИЕВ М.М ИП</b></div><div>Покупатель: <b>${esc(c.legal||c.n)}, ${esc(o.store)}</b></div><div style="margin-top:6px;color:#555">Заявка в системе: № ${o.id}</div></div>${qr(o.id*7,96)}</div>
+ <table style="margin-top:10px"><thead><tr><th>№</th><th>Штрихкод</th><th>Продукция</th><th>Ед.</th><th>Заказ</th><th>Возврат брака</th><th>Обмен брака</th></tr></thead><tbody>${o.lines.map((l,i)=>{const p=lp(l);return`<tr><td style="text-align:center">${i+1}</td><td>${p.bc}</td><td>${esc(p.n)}</td><td style="text-align:center">${p.u}</td><td style="text-align:right">${l[1]||''}</td><td style="text-align:right">${(l[2]&&l[2].ret)||''}</td><td></td></tr>`}).join('')}</tbody></table>
+ <div class="sig"><div>Собрал (склад) ______________</div><div>Проверил ______________</div></div></div></div>`}
+
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]');
+ if(a){const k=a.dataset.act;
+  if(k==='close')return closeM();
+  if(k==='confirm'){const o=OB(a.dataset.id);o.st='ok';RV=RV.filter(r=>r.o!==o.id||r.k==='stock');toast(`Заявка № ${o.id} подтверждена, товар зарезервирован`);return rerender()}
+  if(k==='mkinv'){const o=OB(a.dataset.id);o.st='inv';const no=String(2943+INV.length-8).padStart(5,'0');INV.push({no,o:o.id,st:'К печати'});sel.add(no);toast(`Накладная № ${no} выписана и добавлена в пачку на сегодня`);return rerender()}
+  if(k==='dupclose'){const o=OB(a.dataset.id);o.st='done';RV=RV.filter(r=>r.o!==o.id);toast('Заявка закрыта как дубль');return rerender()}
+  if(k==='autoprint'){const o=OB(a.dataset.id);return modal('Автозаявка с QR-кодом сети',autoSheet(o),`<button class="btn p" data-act="doprint">${ic('print')}Печать</button>`)}
+  if(k==='prev'){const v=INV.find(x=>x.no===a.dataset.no);return modal('Накладная № '+v.no,sheetHTML(v),`<button class="btn p" data-act="doprint">${ic('print')}Печать</button>`)}
+  if(k==='printpack'){const vs=INV.filter(v=>sel.has(v.no));return modal(`Пачка на печать: ${vs.length} накладных, ${vs.length} листов А4`,vs.map(sheetHTML).join(''),`<button class="btn p" data-act="doprint" data-pack="1">${ic('print')}Печать всех</button>`)}
+  if(k==='doprint'){if(a.dataset.pack){INV.forEach(v=>{if(sel.has(v.no))v.st='Напечатана'});sel.clear()}closeM();toast('В рабочей версии документы уйдут на принтер одной кнопкой');return rerender()}
+  if(k==='orig')return modal('Оригинал вложения',`<div class="card cb"><p style="margin:0 0 8px"><b>01506202210414_07-12-2026.xlsx</b> · 6 КБ · сохранён без изменений</p><p class="code" style="margin:0">Каждое письмо принимается один раз. Файл хранится в системе вместе с заявкой — если что-то разобралось не так, его всегда можно открыть.</p></div>`);
+  if(k==='rv'){const r=RV[+a.dataset.i];if(r.o)return location.hash='order-'+r.o;if(r.k==='price')return location.hash='products';RV.splice(+a.dataset.i,1);toast('Магазин «Народный №27» добавлен в сеть Народный');return rerender()}
+  if(k==='upload')return toast('Запасной вариант: файл заказа можно загрузить вручную — система разберёт его так же, как письмо');
+  if(k==='neworder')return toast('Форма новой заявки — в рабочей версии этапа 1');
+  if(k==='addtask')return toast('Задача: текст, клиент, ответственный и срок — в рабочей версии');
+ }
+ if(e.target.id==='modal')return closeM();
+ const g=e.target.closest('[data-go]');if(g&&!e.target.closest('a,button,input,select')){location.hash=g.dataset.go;return}
+ const ost=e.target.closest('[data-of-st]');if(ost){of.st=ost.dataset.ofSt;return rerender()}
+ const t=e.target.closest('[data-st-tab]');if(t){stTab=t.dataset.stTab;return rerender()}
+ const b=e.target.closest('[data-br]');if(b){brF=b.dataset.br;return rerender()}
+ const cfb=e.target.closest('[data-cf]');if(cfb){cf=cfb.dataset.cf;return rerender()}
+ const ct=e.target.closest('[data-ctab]');if(ct){ctab=ct.dataset.ctab;return rerender()}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.pick){const[oid,ix]=el.dataset.pick.split(':');const o=OB(oid);o.lines[ix][2].pick=el.value||undefined;if(!issues(o)){RV=RV.filter(r=>!(r.o===o.id&&r.k==='bar'));toast('Тара выбрана. Система запомнит выбор для этого магазина')}return rerender()}
+ if(el.dataset.sel){el.checked?sel.add(el.dataset.sel):sel.delete(el.dataset.sel);return rerender()}
+ if(el.id==='selall'){el.checked?INV.forEach(v=>sel.add(v.no)):sel.clear();return rerender()}
+ if(el.dataset.task){const t=T.find(x=>x.id==el.dataset.task);t.done=el.checked;return rerender()}
+ if(el.id==='och'){of.ch=el.value;return rerender()}
+ if(el.id==='role'){role=el.value;const r=ROLES[role];$('#uname').textContent=r[0];$('#urole').textContent=r[1];$('#ava').textContent=r[2];toast('Вы вошли как: '+r[1]+'. Меню показывает только разделы этой роли');const ok=NAV.flatMap(n=>n[1]).find(i=>i[0]===cur.split('-')[0]+(cur.startsWith('order-')?'s':cur.startsWith('client-')?'s':''));if(ok&&ok[3]!=='*'&&!ok[3].split(' ').includes(role))location.hash='dashboard';else rerender()}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='oq'){of.q=e.target.value;const p=e.target.selectionStart;rerender();const n=$('#oq');n.focus();n.setSelectionRange(p,p)}
+ if(e.target.id==='cq'){cq=e.target.value;const p=e.target.selectionStart;rerender();const n=$('#cq');n.focus();n.setSelectionRange(p,p)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('#gsearch').addEventListener('submit',e=>{e.preventDefault();const q=$('#gq').value.trim();if(!q)return;const n=+q.replace(/\D/g,'');if(n&&OB(n)){location.hash='order-'+n;return}if(/^\d{8,13}$/.test(q)){brF='all';location.hash='products';return}cq=q;cf='all';location.hash='clients';rerender()});
+$('#burger').addEventListener('click',()=>$('#app').classList.toggle('open'));
+$('#bell').addEventListener('click',()=>{location.hash='review'});
+document.addEventListener('click',e=>{if($('#app').classList.contains('open')&&!e.target.closest('aside')&&!e.target.closest('#burger'))$('#app').classList.remove('open')},true);
+render();
+}
+</script>
+</body>
+</html>
