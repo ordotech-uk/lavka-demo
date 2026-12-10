@@ -174,7 +174,7 @@ tfoot td{font-weight:600;background:var(--sf2)}
   <div><b>Лавка мёда</b><small>Учёт и CRM</small></div>
  </div>
  <nav id="nav"></nav>
- <div class="side-foot">Сборка 0.2 · структура по отделам</div>
+ <div class="side-foot">Сборка 0.3 · структура по отделам</div>
 </aside>
 <div>
  <header class="top">
@@ -234,6 +234,17 @@ tfoot td{font-weight:600;background:var(--sf2)}
 select.sm{height:30px;border:1px solid var(--wr);border-radius:6px;background:var(--sf);padding:0 6px;font-size:13px}
 .hl td{background:light-dark(#fffaf0,#2a2415)}
 .empty{padding:30px;text-align:center;color:var(--mut)}
+.note.g{background:var(--ok-bg);border-color:light-dark(#bfe3cf,#24533d);color:light-dark(#0f5132,#9be0bd)}
+nav a .tg.x{color:#f0c27a;border-color:#6b4f1f}nav a .tg.g{color:#8fd8b0;border-color:#2b5c43}
+.scope{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:1100px){.scope{grid-template-columns:1fr}}
+.scope .card>h3 small{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:auto}
+.scope ul{list-style:none;margin:0;padding:0}
+.scope li{display:flex;gap:10px;padding:8px 16px;border-top:1px solid var(--line2);font-size:13.5px;align-items:baseline}
+.scope li:first-child{border-top:0}
+.scope li a{color:var(--ink);text-decoration:none}.scope li a:hover{color:var(--pri);text-decoration:underline}
+.scope li em{font-style:normal;color:var(--mut);font-size:12.5px;margin-left:auto;white-space:nowrap}
+.scope h4{margin:0;padding:10px 16px 6px;font-size:12.5px;font-weight:600;color:var(--mut);background:var(--sf2);border-top:1px solid var(--line2)}
 nav a.sub{padding:5px 10px 5px 37px;min-height:30px;font-size:13px;color:#aab2bc}
 nav a.sub.on{background:none;color:#fff;font-weight:500}
 nav a.sub.on::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--honey);margin-left:-14px;margin-right:9px;flex:none}
@@ -471,11 +482,11 @@ const USERS=[['Айбек','Руководитель'],['Мария','Бухга
 let ACC=[{docs:2,reports:2,bplan:2,sales:2,orders:2,clients:2,prod:2,purch:2,fin:2,sys:2},{docs:1,sales:1,orders:1,clients:1,purch:1,fin:1},{orders:1,prod:1,purch:1},{orders:1,clients:1},{orders:1,clients:1},{prod:1},{orders:1}];
 let ALOG=[];
 const NAV=[
-[null,[['dashboard','Главная','home','*'],['docs','Документы','file','docs'],['reports','Отчёты','tg','reports'],['bplan','Бизнес-план','chart','bplan','','обсуждаем']]],
+[null,[['dashboard','Главная','home','*'],['scope','Состав работ','doc2','*'],['docs','Документы','file','docs'],['reports','Отчёты','tg','reports'],['bplan','Бизнес-план','chart','bplan']]],
 ['Отдел продаж',[['sales','Продажи','chart2','sales','','',[['sales','Обороты'],['analytics','Аналитика'],['abc','ABC-анализ']]],['orders','Заявки','inbox','orders','orders'],['review','На проверку','alert','orders','review'],['invoices','Накладные на день','doc','orders'],['esf','ЭСФ','esf','orders','','этап 2'],['clients','Клиенты','users','clients'],['crm','CRM и задачи','crm','clients','tasks'],['products','Товары и прайс','tag','clients']]],
 ['Отдел производства',[['stock','Склад 1 — готовые товары','box','prod','','',[['stock','Остаток'],['pack','Фасовка']]],['raw','Склад 2 — сырьё','jar','prod','','',[['raw','Остаток'],['proc','Переработка']]]]],
 ['Закуп',[['buyraw','Сырьё','truck','purch'],['buycons','Расходники','box2','purch'],['fuel','ГСМ и ТО','fuel','purch']]],
-['Фин отдел',[['dds','ДДС','cash','fin'],['finrep','Фин. отчёт','chart','fin'],['acts','Акты сверок','doc2','fin'],['payroll','Зарплаты','pay','fin','','этап 3'],['buh','Бухгалтерский учёт','book','fin','','обсуждаем'],['balance','Баланс фирмы','scale','fin','','обсуждаем']]],
+['Фин отдел',[['dds','ДДС','cash','fin'],['finrep','Фин. отчёт','chart','fin'],['acts','Акты сверок','doc2','fin'],['payroll','Зарплаты','pay','fin','','этап 3'],['buh','Бухгалтерский учёт','book','fin'],['balance','Баланс фирмы','scale','fin']]],
 ['Система',[['roles','Пользователи и доступы','key','sys'],['org','Оргструктура','org','sys']]],
 ];
 let role='boss';
@@ -484,6 +495,24 @@ const can=s=>s==='*'||!!ACC[uIdx()][s];
 const baseOf=h=>h.startsWith('order-')?'orders':h.startsWith('client-')?'clients':h;
 function secOf(h){const b=baseOf(h);for(const[,items]of NAV)for(const i of items){if(i[0]===b||(i[6]&&i[6].some(k=>k[0]===b)))return i[3]}return'*'}
 
+const SCOPE={
+ docs:['x','Раздел «Документы» с напоминаниями по срокам — дополнительная работа, считаем отдельно. Договор и файлы в карточке клиента — по договору.'],
+ bplan:['x','Бизнес-план — дополнительная работа, считаем отдельно.'],
+ analytics:['x','Аналитика (лидеры продаж, сравнение по годам, сезонность) — дополнительная работа. Обороты и прибыль по периодам, клиентам, товарам и маркам — по договору.'],
+ abc:['x','ABC-анализ — дополнительная работа, считаем отдельно.'],
+ proc:['x','Переработка (смеси, перетопка) — дополнительная работа, считаем отдельно.'],
+ raw:['p','Остатки сырья — по договору. Прогноз «на сколько хватит» и напоминание о закупе — дополнительная работа.'],
+ buyraw:['p','Приёмка у пчеловодов и возвратная тара — по договору. План закупа с прогнозом — дополнительная работа.'],
+ buycons:['p','Остатки тары и расходников — по договору. Прогноз и напоминание о закупе — дополнительная работа.'],
+ dds:['x','Отчёт ДДС — дополнительная работа. Касса, выписка банка и расходы, из которых он собирается, — по договору.'],
+ buh:['x','Бухгалтерский учёт — дополнительная работа. Выгрузка всех данных для бухгалтера в Excel — по договору.'],
+ balance:['x','Баланс фирмы — дополнительная работа, считаем отдельно.'],
+ crm:['p','Задачи, напоминания и воронка — по договору. План-факт по отделам — дополнительная работа.'],
+ roles:['g','В договоре были роли. Ручные доступы каждому сотруднику и временный доступ делаем бесплатно — в подарок.'],
+ org:['g','Оргструктуры в договоре не было. Делаем бесплатно — в подарок.'],
+};
+const scopeTag=h=>{const x=SCOPE[h];return x&&x[0]==='x'?'<span class="tg x">доп.</span>':x&&x[0]==='g'?'<span class="tg g">подарок</span>':''};
+function scopeNote(h){const x=SCOPE[baseOf(h)];if(!x)return'';const t={x:['w','Дополнительная работа.'],p:['i','Частично по договору.'],g:['g','Подарок.']}[x[0]];return`<div class="note ${t[0]}">${ic(x[0]==='g'?'check':'info')}<div><b>${t[1]}</b> ${x[1]} <a href="#scope" style="color:inherit">Состав работ</a></div></div>`}
 function navHTML(cur){
  const cnt={orders:O.filter(o=>o.st==='new'||o.st==='review').length,review:RV.length,tasks:T.filter(t=>!t.done).length};
  const base=baseOf(cur);
@@ -492,9 +521,9 @@ function navHTML(cur){
   if(!vis.length)return'';
   return(h?`<h6>${h}</h6>`:'')+vis.map(i=>{
    const kids=i[6];const on=kids?kids.some(k=>k[0]===base):i[0]===base;
-   const badge=i[4]?`<span class="cnt ${i[4]==='review'?'w':''}">${cnt[i[4]]}</span>`:i[5]?`<span class="tg">${i[5]}</span>`:'';
+   const badge=i[4]?`<span class="cnt ${i[4]==='review'?'w':''}">${cnt[i[4]]}</span>`:i[5]?`<span class="tg">${i[5]}</span>`:scopeTag(i[0]);
    let out=`<a href="#${i[0]}" class="${on?'on':''}" ${on&&!kids?'aria-current="page"':''}>${ic(i[2])}<span>${i[1]}</span>${badge}</a>`;
-   if(kids&&on)out+=kids.map(k=>`<a href="#${k[0]}" class="sub ${base===k[0]?'on':''}" ${base===k[0]?'aria-current="page"':''}><span>${k[1]}</span></a>`).join('');
+   if(kids&&on)out+=kids.map(k=>`<a href="#${k[0]}" class="sub ${base===k[0]?'on':''}" ${base===k[0]?'aria-current="page"':''}><span>${k[1]}</span>${scopeTag(k[0])}</a>`).join('');
    return out}).join('')}).join('');
 }
 
@@ -893,6 +922,28 @@ function vActs(){
  `<div class="card"><div class="tb">${nets.map(([id,n])=>`<button class="chip ${k===id?'on':''}" data-tab="acts:${id}">${n}</button>`).join('')}<span class="sp"></span><span class="code">Период: ноябрь 2026</span></div>${body}</div>`;
 }
 
+/* ---------- Состав работ ---------- */
+function vScope(){
+ const L=(h,n,e)=>`<li><a href="#${h}">${n}</a>${e?`<em>${e}</em>`:''}</li>`;
+ return head('Состав работ','Что входит в договор, что мы добавляем в подарок и что можно подключить дополнительно — по вашей структуре.')+
+ `<div class="scope">
+ <div class="card"><h3>По договору <small>40 рабочих дней</small></h3>
+  <h4>Этап 1 · Заявки и отгрузки · 15 дней</h4><ul>${L('products','Справочники: товары, клиенты, магазины, условия')}${L('orders','Заявки: почта, Telegram-бот, Sales Doctor')}${L('review','Проверка: штрихкоды, повторы, нехватка товара')}${L('invoices','Накладные пачкой, автозаявка с QR')}${L('stock','Склад 1 — готовые товары')}${L('raw','Склад 2 — сырьё (остатки)')}${L('buyraw','Приёмка у пчеловодов, возвратная тара')}${L('roles','Вход для каждого сотрудника')}</ul>
+  <h4>Этап 2 · Производство и деньги · 15 дней</h4><ul>${L('pack','Фасовка и себестоимость')}${L('acts','Оплаты, долги, акты сверок')}${L('finrep','Прибыль по периодам, клиентам, товарам, маркам')}${L('sales','Обороты')}${L('fuel','Расходы с фото чека: ГСМ, ТО, канцелярия')}${L('esf','ЭСФ')}${L('crm','CRM: карточка клиента, задачи, воронка, уснувшие')}${L('clients','Клиенты: B2B, B2C, B2G')}</ul>
+  <h4>Этап 3 · Люди, отчёты, запуск · 10 дней</h4><ul>${L('payroll','Зарплаты и KPI по сотрудникам')}${L('reports','Отчёты в Telegram')}${L('dashboard','Запуск, параллельная работа, обучение')}</ul>
+ </div>
+ <div class="grid" style="align-content:start">
+ <div class="card"><h3 style="color:var(--ok)">Подарок от нас <small>бесплатно</small></h3><ul>${L('roles','Ручные доступы каждому сотруднику и временный доступ')}${L('org','Оргструктура')}</ul></div>
+ <div class="card"><h3>Важно</h3><div class="cb" style="font-size:13.5px">Срок 40 рабочих дней начинается после первого платежа и передачи материалов и доступов (п. 3.1 договора). Готовые части включаются в работу по мере готовности.</div></div>
+ </div>
+ <div class="card"><h3>Дополнительно <small>считаем отдельно</small></h3>
+  <h4>Аналитика и контроль</h4><ul>${L('docs','Документы и напоминания по срокам')}${L('buyraw','План закупа с прогнозом')}${L('analytics','Аналитика: лидеры, годы, сезонность')}${L('abc','ABC-анализ')}${L('dds','ДДС — движение денег')}${L('proc','Переработка')}${L('crm','План-факт по отделам')}</ul>
+  <h4>Управление</h4><ul>${L('balance','Баланс фирмы')}${L('bplan','Бизнес-план')}</ul>
+  <h4>Отдельно, по запросу</h4><ul>${L('clients','Тендеры и госзакупки', 'обсуждаем')}${L('buh','Бухгалтерский учёт','обсуждаем')}</ul>
+  <div class="cb" style="border-top:1px solid var(--line2);font-size:13px;color:var(--mut)">Стоимость и сроки — после того, как согласуем, что именно вам нужно. Подключить можно любой пакет целиком или по частям.</div>
+ </div></div>`;
+}
+
 /* ---------- Разделы «обсуждаем» ---------- */
 const DISC={
  bplan:['Бизнес-план','Раздел из вашей структуры. Чтобы сделать его полезным, нужно понять, что вы хотите здесь видеть.',['План продаж по месяцам — и рядом факт из системы','План закупа сырья и тары на год','Бюджет расходов и план прибыли','План по новым направлениям: аптеки, туристам, подарочные, B2G'],['Что для вас главное в бизнес-плане: продажи, закуп или деньги?','На какой срок: год, квартал?','Есть ли у вас сейчас бизнес-план в Excel — пришлите, сделаем по нему']],
@@ -903,7 +954,7 @@ function vDisc(k){const d=DISC[k];let mid='';
  if(k==='balance'){const money=ddsData().start[4],goods=Object.keys(P).map(pr).reduce((a,p)=>a+p.st*costOf(p),0),raw=RAW.reduce((a,r)=>a+r[2]*r[5],0),debt=C.reduce((a,c)=>a+c.debt,0),sup=312400;
   mid=`<div class="card" style="margin-bottom:16px"><h3>Снимок на 7 декабря</h3><div class="scroll"><table><tbody><tr><td>Деньги: счёт + касса</td><td class="r">${som(money)}</td></tr><tr><td>Готовый товар на складе (по себестоимости)</td><td class="r">${som(goods)}</td></tr><tr><td>Сырьё на складе</td><td class="r">${som(raw)}</td></tr><tr><td>Долги клиентов нам</td><td class="r">${som(debt)}</td></tr><tr><td>Наши долги пчеловодам и поставщикам</td><td class="r">−${som(sup)}</td></tr></tbody><tfoot><tr><td>Итого стоимость фирмы на сегодня</td><td class="r">${som(money+goods+raw+debt-sup)}</td></tr></tfoot></table></div></div>`}
  else mid=`<div class="card" style="margin-bottom:16px"><h3>Как мы это видим</h3><div class="cb"><ul style="margin:0;padding-left:18px">${d[2].map(x=>`<li style="margin:5px 0">${esc(x)}</li>`).join('')}</ul></div></div>`;
- return head(d[0],d[1],`<span class="bdg w nd">Обсуждаем</span>`)+`<div class="stage">${mid}<div class="card"><h3>Вопросы к вам</h3><div class="cb"><ol style="margin:0;padding-left:20px">${d[3].map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></div></div></div>`;
+ return head(d[0],d[1],`<span class="bdg w nd">Доп. работа · обсуждаем</span>`)+`<div class="stage">${mid}<div class="card"><h3>Вопросы к вам</h3><div class="cb"><ol style="margin:0;padding-left:20px">${d[3].map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></div></div></div>`;
 }
 
 /* ---------- Разделы следующих этапов ---------- */
@@ -915,7 +966,7 @@ function vStage(k){const s=STAGE[k];return head(s[1],s[2],`<span class="bdg i nd
  `<div class="card stage"><h3>Что будет в разделе</h3><div class="cb"><ul>${s[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="cb" style="border-top:1px solid var(--line2)"><span class="code">Готово, когда</span><div style="font-weight:500;margin-top:2px">${esc(s[4])}</div></div></div>`}
 
 /* ---------- Роутер ---------- */
-const V={dashboard:vDashboard,orders:vOrders,review:vReview,invoices:vInvoices,stock:vStock,products:vProducts,clients:vClients,crm:vCrm,roles:vRoles,org:vOrg,sales:vSales,analytics:vAnalytics,abc:vAbc,docs:vDocs,reports:vReports,raw:vRaw,proc:vProc,pack:vPack,buyraw:vBuyRaw,buycons:vBuyCons,fuel:vFuel,dds:vDds,finrep:vFinrep,acts:vActs};
+const V={scope:vScope,dashboard:vDashboard,orders:vOrders,review:vReview,invoices:vInvoices,stock:vStock,products:vProducts,clients:vClients,crm:vCrm,roles:vRoles,org:vOrg,sales:vSales,analytics:vAnalytics,abc:vAbc,docs:vDocs,reports:vReports,raw:vRaw,proc:vProc,pack:vPack,buyraw:vBuyRaw,buycons:vBuyCons,fuel:vFuel,dds:vDds,finrep:vFinrep,acts:vActs};
 let cur='dashboard';
 function render(){
  const h=(location.hash||'#dashboard').slice(1);cur=h;
@@ -924,9 +975,12 @@ function render(){
  else if(h.startsWith('client-'))html=vClient(h.slice(7));
  else if(V[h])html=V[h]();else if(STAGE[h])html=vStage(h);else if(DISC[h])html=vDisc(h);else{cur='dashboard';html=vDashboard()}
  if(!can(secOf(cur))){cur='dashboard';html=vDashboard()}
+ html=injectNote(html,cur);
  $('#main').innerHTML=html;$('#nav').innerHTML=navHTML(cur);
  $('#app').classList.remove('open');
 }
+function injectNote(html,h){const n=scopeNote(h);if(!n)return html;const i=html.indexOf('<div class="ph">');if(i<0)return n+html;const e=phEnd(html,i);return html.slice(0,e)+n+html.slice(e)}
+function phEnd(html,i){let d=0,pos=i;const re=/<div\b|<\/div>/g;re.lastIndex=i;let mm;while((mm=re.exec(html))){d+=mm[0]==='</div>'?-1:1;if(d===0)return mm.index+6}return 0}
 function rerender(){const y=scrollY;render();scrollTo(0,y)}
 addEventListener('hashchange',()=>{ctab='orders';render();scrollTo(0,0)});
 
