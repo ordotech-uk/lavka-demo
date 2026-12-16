@@ -527,7 +527,7 @@ const SCOPE={
  roles:['g','В договоре были роли. Ручные доступы каждому сотруднику и временный доступ не входили в договор — сделаем бесплатно.'],
  org:['g','Оргструктуры в договоре не было — сделаем бесплатно.'],
 };
-const scopeTag=h=>{const x=SCOPE[h];return x&&x[0]==='x'?'<span class="tg x">доп.</span>':x&&x[0]==='g'?'<span class="tg g">бесплатно</span>':''};
+const scopeTag=h=>'';const scopeTag0=h=>{const x=SCOPE[h];return x&&x[0]==='x'?'<span class="tg x">доп.</span>':x&&x[0]==='g'?'<span class="tg g">бесплатно</span>':''};
 function scopeNote(h){const x=SCOPE[baseOf(h)];if(!x)return'';const t={x:['w','Дополнительная работа.'],p:['i','Частично по договору.'],g:['g','Бесплатно.'],c:['c','По договору,']}[x[0]];return`<div class="note ${t[0]}">${ic(x[0]==='g'||x[0]==='c'?'check':'info')}<div><b>${t[1]}</b> ${x[1]} <a href="#scope" style="color:inherit">Состав работ</a></div></div>`}
 function navHTML(cur){
  const cnt={orders:O.filter(o=>o.st==='new'||o.st==='review').length,review:RV.length,tasks:T.filter(t=>!t.done).length};
@@ -600,7 +600,7 @@ function vDashboard(){
  const pfRows=PFS.map(([n,w,f])=>{const pl=w*k,fa=pl*f[ix];pT+=pl;fT+=fa;const d=fa-pl,pc=Math.round(fa/pl*100);
   return`<tr><td><b style="font-weight:500">${n}</b><span class="sub">отдел продаж</span></td><td class="r">${som(pl)}</td><td class="r">${som(fa)}</td><td style="width:22%"><div class="pf" style="margin:0"><i style="width:${Math.min(100,pc)}%;background:${pc>=100?'var(--ok)':pc>=90?'var(--pri)':'var(--wr)'}"></i></div><span class="sub">${pc}%</span></td><td class="r">${d>0?`<span class="over">+${som(d)}</span>`:'<span class="z">—</span>'}</td><td class="r">${d<0?`<span class="under">−${som(-d)}</span>`:'<span class="z">—</span>'}</td></tr>`}).join('');
  const dT=fT-pT;
- const pf=`<div class="card"><h3>План-факт — отдел продаж <span class="bdg w nd">доп. работа</span><a href="#crm">Все планы</a></h3>${chips}
+ const pf=`<div class="card"><h3>План-факт — отдел продаж<a href="#crm">Все планы</a></h3>${chips}
   <div class="scroll"><table><thead><tr><th>Менеджер</th><th class="r">План</th><th class="r">Факт</th><th>Выполнение</th><th class="r">Перевыполнил</th><th class="r">Недоделал</th></tr></thead><tbody>${pfRows}</tbody>
   <tfoot><tr><td>Итого отдел</td><td class="r">${som(pT)}</td><td class="r">${som(fT)}</td><td class="r" style="text-align:left">${Math.round(fT/pT*100)}%</td><td class="r">${dT>0?`<span class="over">+${som(dT)}</span>`:'—'}</td><td class="r">${dT<0?`<span class="under">−${som(-dT)}</span>`:'—'}</td></tr></tfoot></table></div>
   <p class="code" style="margin:0;padding:10px 16px;border-top:1px solid var(--line2)">План ставит руководитель, факт система считает сама по оплаченным заявкам менеджера.</p></div>`;
@@ -1083,7 +1083,7 @@ function vDisc(k){const d=DISC[k];let mid='';
  if(k==='balance'){const money=ddsData().start[4],goods=Object.keys(P).map(pr).reduce((a,p)=>a+p.st*costOf(p),0),raw=RAW.reduce((a,r)=>a+r[2]*r[5],0),debt=C.reduce((a,c)=>a+c.debt,0),sup=312400;
   mid=`<div class="card" style="margin-bottom:16px"><h3>Снимок на 7 декабря</h3><div class="scroll"><table><tbody><tr><td>Деньги: счёт + касса</td><td class="r">${som(money)}</td></tr><tr><td>Готовый товар на складе (по себестоимости)</td><td class="r">${som(goods)}</td></tr><tr><td>Сырьё на складе</td><td class="r">${som(raw)}</td></tr><tr><td>Долги клиентов нам</td><td class="r">${som(debt)}</td></tr><tr><td>Наши долги пчеловодам и поставщикам</td><td class="r">−${som(sup)}</td></tr></tbody><tfoot><tr><td>Итого стоимость фирмы на сегодня</td><td class="r">${som(money+goods+raw+debt-sup)}</td></tr></tfoot></table></div></div>`}
  else mid=`<div class="card" style="margin-bottom:16px"><h3>Как мы это видим</h3><div class="cb"><ul style="margin:0;padding-left:18px">${d[2].map(x=>`<li style="margin:5px 0">${esc(x)}</li>`).join('')}</ul></div></div>`;
- return head(d[0],d[1],`<span class="bdg w nd">Доп. работа · обсуждаем</span>`)+`<div class="stage">${mid}<div class="card"><h3>Вопросы к вам</h3><div class="cb"><ol style="margin:0;padding-left:20px">${d[3].map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></div></div></div>`;
+ return head(d[0],d[1],`<span class="bdg w nd">Обсуждаем</span>`)+`<div class="stage">${mid}<div class="card"><h3>Вопросы к вам</h3><div class="cb"><ol style="margin:0;padding-left:20px">${d[3].map(x=>`<li style="margin:6px 0">${esc(x)}</li>`).join('')}</ol></div></div></div>`;
 }
 
 /* ---------- Разделы следующих этапов ---------- */
@@ -1108,7 +1108,7 @@ function render(){
  $('#main').innerHTML=html;$('#nav').innerHTML=navHTML(cur);
  $('#app').classList.remove('open');
 }
-function injectNote(html,h){const n=scopeNote(h);if(!n)return html;const i=html.indexOf('<div class="ph">');if(i<0)return n+html;const e=phEnd(html,i);return html.slice(0,e)+n+html.slice(e)}
+function injectNote(html,h){return html;const n=scopeNote(h);if(!n)return html;const i=html.indexOf('<div class="ph">');if(i<0)return n+html;const e=phEnd(html,i);return html.slice(0,e)+n+html.slice(e)}
 function phEnd(html,i){let d=0,pos=i;const re=/<div\b|<\/div>/g;re.lastIndex=i;let mm;while((mm=re.exec(html))){d+=mm[0]==='</div>'?-1:1;if(d===0)return mm.index+6}return 0}
 function rerender(){const y=scrollY;render();scrollTo(0,y)}
 addEventListener('hashchange',()=>{ctab='orders';render();scrollTo(0,0)});
