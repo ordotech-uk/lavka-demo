@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Лавка мёда — учёт и CRM</title>
-<meta name="claude:search" content="Кликабельный макет учётной системы и CRM для производителя мёда. На первой странице список из 43 правок клиента: каждая открывает нужный экран и подсвечивает новое место, её отмечают «Верно» или «Поправить». Экраны: главная, заявки, накладные, приёмка и ЭСФ, склад, фасовка, калькуляция, закуп, акты сверок, зарплаты, отчёты в Telegram, стратегия.">
+<meta name="claude:search" content="Кликабельный макет учётной системы и CRM для производителя мёда. На первой странице список из 44 правок клиента: каждая открывает нужный экран и подсвечивает новое место, её отмечают «Верно» или «Поправить». Экраны: главная, заявки, накладные, приёмка и ЭСФ, склад, фасовка, калькуляция, закуп, акты сверок, зарплаты, отчёты в Telegram, стратегия.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -344,6 +344,8 @@ nav a .cnt.u{background:#c7321f}
 .kpi.red{background:#c7321f;border-color:#c7321f;color:#fff}.kpi.red span,.kpi.red small{color:#ffe1dc}a.kpi.red:hover{border-color:#8f2013}
 .k8{grid-template-columns:repeat(4,minmax(0,1fr))}td>.wab{margin-top:5px;height:26px;font-size:12px}td.r>.wab{margin-top:0;height:30px;font-size:13px}@media(max-width:900px){.k8{grid-template-columns:1fr 1fr}.k8 .kpi b{font-size:20px}#b-tasks table{min-width:0}#b-tasks td,#b-tasks th{padding:9px 6px;white-space:normal}#b-tasks h3,#b-shift h3{flex-wrap:wrap}}
 .sct{margin:0;padding:12px 16px;color:var(--mut);font-size:13.5px}.scope1 h4{margin:0;padding:10px 16px;font-size:13px;font-weight:600;background:var(--sf2);border-top:1px solid var(--line2)}.scope1 ul{list-style:none;margin:0;padding:0}.scope1 li{border-top:1px solid var(--line2)}.scope1 a{display:flex;gap:14px;align-items:center;justify-content:space-between;min-height:44px;padding:8px 16px;color:var(--ink);text-decoration:none;font-size:14px}.scope1 em{font-style:normal;font-size:13px;color:var(--pri);flex:none}.scope1 a:hover{background:var(--sf2)}
+@media(max-width:700px){#b-people table{min-width:0}#b-people td,#b-people th{padding:9px 8px;white-space:normal}#b-people :is(td,th):is(:nth-child(2),:nth-child(3)):not([colspan]){display:none}}
+.lnk{border:0;background:none;color:var(--pri);padding:6px 0;cursor:pointer;white-space:nowrap}
 .dh{background:var(--sf2);font-weight:600;font-size:12.5px}
 .mch{display:flex;gap:10px;align-items:flex-end;min-width:640px;padding:16px}.mch>div{flex:1;text-align:center}.mch b{font-size:13px;font-weight:600}.mch i{display:block;background:var(--pri);border-radius:4px 4px 0 0;margin:4px auto 6px;max-width:52px}.mch i.mx{background:#1e8a57}.mch span{font-size:12px;color:var(--mut);line-height:1.3;display:block}
 .wab{background:#1e8a57;border-color:#1e8a57;color:#fff;text-decoration:none}.wab:hover{background:#17704a;color:#fff}
@@ -549,7 +551,7 @@ let ACC=[{docs:2,reports:2,bplan:2,sales:2,orders:2,clients:2,prod:2,purch:2,fin
 let ALOG=[];
 const NAV=[
 [null,[['edits','Ваши правки','check','*'],['dashboard','Главная','home','*'],['scope','Состав работ','doc2','*'],['docs','Документы','file','docs'],['reports','Отчёты','tg','reports'],['bplan','Стратегия','chart','bplan']]],
-['Отдел продаж',[['sales','Продажи','chart2','sales','','',[['sales','Обороты'],['analytics','Аналитика'],['abc','ABC-анализ']]],['orders','Заявки','inbox','orders','orders'],['review','На проверку','alert','orders','review'],['invoices','Накладные на день','doc','orders'],['esf','Приёмка и ЭСФ','esf','orders'],['clients','Клиенты','users','clients','','',[['clients','Компании и точки'],['base','Клиентская база']]],['crm','Задачи','crm','clients','tasks','',[['crm','Задачи'],['kpi','Люди и KPI']]],['products','Товары и прайс','tag','clients']]],
+['Отдел продаж',[['sales','Продажи','chart2','sales','','',[['sales','Обороты'],['analytics','Аналитика'],['abc','ABC-анализ']]],['orders','Заявки','inbox','orders','orders'],['review','На проверку','alert','orders','review'],['invoices','Накладные на день','doc','orders'],['esf','Приёмка и ЭСФ','esf','orders'],['clients','Клиенты','users','clients'],['base','Клиентская база','users','clients'],['crm','Задачи','crm','clients','tasks','',[['crm','Задачи'],['kpi','Люди и KPI']]],['products','Товары и прайс','tag','clients']]],
 ['Отдел производства',[['stock','Склад 1 — готовые товары','box','prod','','',[['stock','Остаток'],['pack','Фасовка'],['plan8','План заготовки']]],['raw','Склад 2 — сырьё','jar','prod','','',[['raw','Остаток'],['proc','Переработка']]],['calc','Производство','book','prod','','',[['calc','Калькуляция'],['recipe','Рецептура']]]]],
 ['Закуп',[['buy','Сырьё и расходники','truck','purch','urg','',[['buy','Что купить'],['sup','Поставщики']]],['fuel','ГСМ и ТО','fuel','purch']]],
 ['Фин отдел',[['dds','ДДС','cash','fin'],['finrep','Фин. отчёт','chart','fin'],['acts','Акты сверок','doc2','fin'],['payroll','Зарплаты','pay','pay'],['buh','Бухгалтерский учёт','book','fin'],['balance','Баланс фирмы','scale','fin']]],
@@ -1042,7 +1044,7 @@ const foot=t=>`<p class="code" style="margin:0;padding:10px 16px;border-top:1px 
 const live=(id,val,ph='',w=110,lab='')=>`<input class="lv" id="${id}" data-live="${id}" value="${esc(val)}" placeholder="${ph}" style="width:${w}px" aria-label="${lab||ph}" autocomplete="off">`;
 const numOf=s=>+String(s).replace(',','.').replace(/[^\d.]/g,'')||0;
 const chipsOf=(attr,cur_,opts)=>opts.map(([k,l])=>`<button class="chip ${cur_===k?'on':''}" data-set="${attr}:${k}">${l}</button>`).join('');
-const S={ob:'day',q1:'',n1:'',f1:'all',q2:'',f2:'all',qs:'',ns:'',buy:'all',qb:'',msg:'',pay:'now',calc:'ab350',rec:'or350',rq:'100',tg:'debts',year:'2027',base:'b2b',qc:''};
+const S={ob:'day',q1:'',n1:'',f1:'all',q2:'',f2:'all',qs:'',ns:'',buy:'all',qb:'',msg:'',pay:'now',calc:'ab350',rec:'or350',rq:'100',tg:'debts',year:'2027',base:'all',qc:''};
 
 /* ---------- Главная: новые блоки ---------- */
 // имя, роль, на смене, что сделал, сумма, единица — выдуманное
@@ -1105,11 +1107,15 @@ const storesTab=id=>`<div class="tb" id="b-pts"><b style="font-weight:600">${STO
 const PPL={b2b:[['Собственник (пример)','Глобус','Собственник','14 марта','подарок к Новому году'],['Директор по закупу (пример)','Азия','Топ-менеджер','2 июня','подарок к Новому году'],['Собственник (пример)','Бимар','Собственник','21 января','поздравить с днём рождения'],['Управляющий (пример)','Koisha hotel','Топ-менеджер','8 октября','позвонить'],['Владелец (пример)','Green Valley','Собственник','—','узнать дату рождения']],
  b2c:[['Айгуль (пример)','Розница','Карта лояльности','5 заказов','горный мёд'],['Тимур (пример)','Шоурум','Карта лояльности','3 заказа','подарочные наборы'],['Нина (пример)','Розница','Участник конкурса','2 заказа','мёд с орехами'],['Бакыт (пример)','Сайт','Новый','1 заказ','соты']]};
 const GRP=[['Сети и маркеты',340],['ХоРеКа',180],['Розница',4120],['Пчеловоды и поставщики',260],['Без группы',2100]];
-function vBase(){const b=S.base;const rows=PPL[b];
- return head('Клиентская база','Люди, а не компании: с кем связаться, кого поздравить, кому отправить новинку.',`<button class="btn" data-act="imp">${ic('dl')}Загрузить контакты</button><button class="btn p" id="b-newc" data-act="newc" data-t="shop">${ic('plus')}Новый контакт</button>`)+demoN('Имена и количество — примеры. Настоящие появятся после загрузки ваших контактов.')+
- `<div class="kpis" id="b-base">${GRP.map(g=>`<div class="kpi"><span>${g[0]}</span><b>${m(g[1])}</b><small>контактов</small></div>`).join('')}</div>
- <div class="grid g2"><div class="card"><div class="tb">${chipsOf('base',b,[['b2b','B2B — собственники и топы'],['b2c','B2C — розница и шоурум']])}</div><div class="scroll"><table><thead><tr>${(b==='b2b'?['Человек','Компания','Кто он','День рождения','Что сделать']:['Человек','Откуда','Статус','Заказы','Что любит']).map(x=>`<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td>${i?esc(x):`<b style="font-weight:500">${esc(x)}</b>`}</td>`).join('')}<td class="r">${wa('Здравствуйте! Это Лавка мёда.')}</td></tr>`).join('')}</tbody></table></div>${foot('Личные данные видят только те, кому вы открыли доступ.')}</div>
- <div class="card" id="b-mail"><h3>Рассылка и опрос</h3><div class="cb"><div class="tgchat"><div class="tgm">Айгуль, у нас новые подарочные наборы к Новому году. Какой вам ближе?<small>бот «Лавка мёда»</small></div><div class="tgb"><span>Мёд и орехи</span><span>Ассорти 6 банок</span><span>Мне не нужно</span></div></div>
+let CTS=[];
+const KIND={b2b:['Магазин','i'],b2c:['Клиент','o'],sup:['Поставщик','w']};
+const contacts=()=>[...PPL.b2b.map(r=>({k:'b2b',o:r,n:r[0],s:r[1]===r[0]?'':r[1]+' · '+r[2],x:(r[3]!=='—'?'День рождения '+r[3]+', ':'')+r[4]})),...PPL.b2c.map(r=>({k:'b2c',o:r,n:r[0],s:r[1]==='—'?'':r[1]+' · '+r[2],x:r[3]==='—'?r[4]:r[3]+', '+r[4]})),...(can('purch')?SUP.map(r=>({k:'sup',o:r,n:r.n,s:r.w,x:r.r?`Рейтинг ${r.r} из 5`:'Без оценки'})):[])];
+function vBase(){CTS=contacts();const b=S.base,q=(S.qk||'').toLowerCase(),cn=k=>CTS.filter(c=>k==='all'||c.k===k).length;
+ const rows=CTS.map((c,i)=>[c,i]).filter(([c])=>(b==='all'||c.k===b)&&(!q||(c.n+' '+c.s+' '+(c.o.tel||'')).toLowerCase().includes(q)));
+ return head('Клиентская база','Магазины, клиенты и поставщики в одном месте. Написать в WhatsApp можно сразу из списка.',`<button class="btn" data-act="imp">${ic('dl')}Загрузить контакты</button><button class="btn p" id="b-newc" data-act="newc" data-t="${b==='sup'?'sup':b==='b2c'?'cl':'shop'}">${ic('plus')}Новый контакт</button>`)+demoN('Имена и количество — примеры. Настоящие появятся после загрузки ваших контактов.')+
+ `<div class="card" id="b-people"><div class="tb">${chipsOf('base',b,[['all','Все · '+cn('all')],['b2b','Магазины · '+cn('b2b')],['b2c','Клиенты · '+cn('b2c')],...(can('purch')?[['sup','Поставщики · '+cn('sup')]]:[])])}<span class="sp"></span>${live('qk',S.qk||'','Имя, компания, товар',190)}</div><div class="scroll"><table><thead><tr><th>Контакт</th><th>Кто</th><th>Что важно</th><th>Номер</th><th></th></tr></thead><tbody>${rows.map(([c,i])=>`<tr><td><b style="font-weight:500">${esc(c.n)}</b>${c.s?`<span class="sub">${esc(c.s)}</span>`:''}</td><td><span class="bdg nd ${KIND[c.k][1]}">${KIND[c.k][0]}</span></td><td>${esc(c.x)}</td><td class="nw"><button class="lnk" data-act="tel" data-i="${i}">${c.o.tel?telF(c.o.tel):'Добавить номер'}</button></td><td class="r">${wa((c.k==='sup'?hi(c.n):'Здравствуйте!')+' Это Лавка мёда.','WhatsApp',c.o.tel)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Не найдено</td></tr>'}</tbody></table></div>${foot('Есть номер — кнопка сразу открывает чат. Нет номера — WhatsApp попросит выбрать, кому написать. В макете введённые номера сбрасываются при обновлении страницы.')}</div>
+ <div class="kpis" id="b-base" style="margin-top:16px">${GRP.map(g=>`<div class="kpi"><span>${g[0]}</span><b>${m(g[1])}</b><small>контактов</small></div>`).join('')}</div>
+ <div class="grid"><div class="card" id="b-mail"><h3>Рассылка и опрос</h3><div class="cb"><div class="tgchat"><div class="tgm">Айгуль, у нас новые подарочные наборы к Новому году. Какой вам ближе?<small>бот «Лавка мёда»</small></div><div class="tgb"><span>Мёд и орехи</span><span>Ассорти 6 банок</span><span>Мне не нужно</span></div></div>
  <div class="fun"><div><b>4 120</b><span>в группе «Розница»</span></div><i>→</i><div><b>640</b><span>подписались на бота</span></div><i>→</i><div><b>640</b><span>получат сообщение</span></div></div><p class="code" style="margin:8px 0 0">Бот в Telegram не может написать первым. Человек подписывается сам: QR в шоуруме, на упаковке, ссылка в рекламе.</p></div></div></div>`}
 
 /* ---------- Производство: калькуляция и рецептура ---------- */
@@ -1250,7 +1256,9 @@ const NEAR=1.2;
 const lvl=(have,min)=>have<min?'b':have<=min*NEAR?'w':'o';
 const pill=(have,min,txt)=>`<span class="lvp ${lvl(have,min)}">${txt}</span>`;
 const LEG=`<div class="legend lg8"><span><b class="lvp o">зелёный</b> хватает</span><span><b class="lvp w">оранжевый</b> близко к минимуму, до 20% запаса</span><span><b class="lvp b">красный</b> не хватает</span></div>`;
-const wa=(txt,lab='WhatsApp')=>`<a class="btn s wab" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${lab}</a>`;
+const telN=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===10&&d[0]==='0')d='996'+d.slice(1);else if(d.length===9)d='996'+d;return d.length>=11&&d.length<=15?d:''};
+const telF=d=>d.startsWith('996')&&d.length===12?`+996 ${d.slice(3,6)} ${d.slice(6,9)} ${d.slice(9)}`:'+'+d;
+const wa=(txt,lab='WhatsApp',tel='')=>`<a class="btn s wab" href="https://wa.me/${tel||''}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${lab}</a>`;
 
 /* Период план-факта: конкретная неделя, месяц, квартал */
 function perOpts(){const o=[];
@@ -1312,19 +1320,19 @@ let SUP=[
 const rk=r=>r>=4?['o','Хороший']:r===3?['w','Средний']:r?['b','Плохой']:['n','Без оценки'];
 const stars=(s,i)=>`<span class="stars" role="group" aria-label="Оценка: ${s.r} из 5">${[1,2,3,4,5].map(x=>`<button data-star="${i}:${x}" class="${x<=s.r?'on':''}" aria-label="${x} из 5">★</button>`).join('')}</span>`;
 const hi=n=>n.includes('пример')?'Здравствуйте!':`Здравствуйте, ${n}!`;
-const supRow=(s,msg)=>`<tr><td><b style="font-weight:500">${esc(s.n)}</b><span class="sub">${esc(s.w)}</span></td><td class="nw">${stars(s,SUP.indexOf(s))}</td><td><span class="bdg ${rk(s.r)[0]}">${rk(s.r)[1]}</span></td><td class="r nw">${s.t}</td><td class="r nw">${wa(msg||hi(s.n)+' Это Лавка мёда.')}</td></tr>`;
+const supRow=(s,msg)=>`<tr><td><b style="font-weight:500">${esc(s.n)}</b><span class="sub">${esc(s.w)}</span></td><td class="nw">${stars(s,SUP.indexOf(s))}</td><td><span class="bdg ${rk(s.r)[0]}">${rk(s.r)[1]}</span></td><td class="r nw">${s.t}</td><td class="r nw">${wa(msg||hi(s.n)+' Это Лавка мёда.','WhatsApp',s.tel)}</td></tr>`;
 const supHead='<thead><tr><th>Поставщик</th><th>Рейтинг</th><th>Оценка</th><th class="r">Привёз вовремя</th><th></th></tr></thead>';
 function vSup(){const a=SUP.filter(s=>S.sk==='all'||s.k===S.sk).sort((x,y)=>y.r-x.r);
  return head('Закуп · Поставщики','Рейтинг от 1 до 5. Хорошие стоят первыми, плохие последними.',`<button class="btn p" data-act="newc" data-t="sup">${ic('plus')}Новый контакт</button>`)+demoN('Оценки и сроки выдуманы для демонстрации. Нажмите на звёзды, чтобы поставить свою.')+
- `<div class="card" id="b-sup"><div class="tb">${chipsOf('sk',S.sk,[['all','Все'],['raw','Сырьё'],['cons','Расходники']])}</div><div class="scroll"><table>${supHead}<tbody>${a.map(s=>supRow(s)).join('')}</tbody></table></div>${foot('Кнопка WhatsApp сейчас предложит выбрать чат. Когда внесём номера, она сразу откроет нужного человека.')}</div>`}
+ `<div class="card" id="b-sup"><div class="tb">${chipsOf('sk',S.sk,[['all','Все'],['raw','Сырьё'],['cons','Расходники']])}</div><div class="scroll"><table>${supHead}<tbody>${a.map(s=>supRow(s)).join('')}</tbody></table></div>${foot('Номера вносятся в «Клиентской базе». С номером кнопка сразу открывает чат с человеком.')}</div>`}
 let OR8=null;
 const orderMsg=(s,q)=>`${hi(s.n)} Это Лавка мёда. Нужно: ${OR8.n}, ${q} ${OR8.u}. Когда сможете привезти и по какой цене?`;
 function orderBody(q){const L=SUP.filter(s=>s.k===OR8.k&&s.it.some(w=>OR8.n.toLowerCase().includes(w))).sort((a,b)=>b.r-a.r);
  return`<div class="card"><div class="cb frm"><label>Сколько, ${OR8.u}<input id="ordq" value="${q}" inputmode="decimal" style="width:120px"></label><span class="code" style="align-self:center">Нужно ${fmtq(OR8.min,OR8.u)}, есть ${fmtq(OR8.have,OR8.u)}</span></div><div class="scroll"><table>${supHead}<tbody>${L.map(s=>supRow(s,orderMsg(s,q))).join('')||'<tr><td colspan="5" class="empty">Поставщика пока нет, добавьте в разделе «Поставщики»</td></tr>'}</tbody></table></div>${L[0]?foot(`Сообщение: «${esc(orderMsg(L[0],q))}»`):''}</div>`}
 
 /* Новый контакт: система сама распределяет */
-const NC={sup:['Поставщик','в список поставщиков'],shop:['Магазин','в «Клиентскую базу», B2B'],cl:['Клиент','в «Клиентскую базу», B2C']};
-const ncBody=t=>`<div class="card cb"><div class="frm"><label style="flex:1;min-width:180px">Имя или название<input id="ncn" placeholder="Например: Асан, банки"></label><label>Кто он<select id="nct">${Object.entries(NC).map(([k,v])=>`<option value="${k}" ${k===t?'selected':''}>${v[0]}</option>`).join('')}</select></label><button class="btn p" data-act="ncok">Сохранить</button></div><p class="code" style="margin:12px 0 0">Поставщик попадёт в закуп, магазин и клиент — в свои списки клиентской базы.</p></div>`;
+const NC={sup:['Поставщик','в поставщики'],shop:['Магазин','в «Клиентскую базу», B2B'],cl:['Клиент','в «Клиентскую базу», B2C']};
+const ncBody=t=>`<div class="card cb"><div class="frm"><label style="flex:1;min-width:180px">Имя или название<input id="ncn" placeholder="Например: Асан, банки"></label><label>WhatsApp, номер<input id="nctel" type="tel" inputmode="tel" placeholder="0555 123 456" style="width:150px"></label><label>Кто он<select id="nct">${Object.entries(NC).map(([k,v])=>`<option value="${k}" ${k===t?'selected':''}>${v[0]}</option>`).join('')}</select></label><button class="btn p" data-act="ncok">Сохранить</button></div><p class="code" style="margin:12px 0 0">Поставщик попадёт в закуп, магазин и клиент — в свои списки клиентской базы.</p></div>`;
 
 /* Люди и KPI */
 const KPI=[
@@ -1363,7 +1371,9 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
  if(k==='order8'){OR8=[...buyL('raw'),...buyL('cons')].find(r=>r.n===a.dataset.n);const q=need(OR8.min,OR8.have)||OR8.min;return modal('Закупить: '+OR8.n,orderBody(String(q).replace('.',',')))}
  if(k==='newc')return modal('Новый контакт',ncBody(a.dataset.t));
- if(k==='ncok'){const n=$('#ncn').value.trim(),t=$('#nct').value;if(!n)return $('#ncn').focus();if(t==='sup')SUP.push({n,k:'raw',it:[],w:'что возит — не указано',r:0,t:'—'});else{const b=t==='shop'?'b2b':'b2c';PPL[b].unshift(t==='shop'?[n,n,'Магазин','—','новый контакт']:[n,'—','Клиент','—','новый контакт']);S.base=b}closeM();toast(`${n}: сохранили ${NC[t][1]}`);if(t==='sup'){S.sk='all';location.hash='sup'}else location.hash='base';return rerender()}
+ if(k==='ncok'){const n=$('#ncn').value.trim(),t=$('#nct').value;if(!n)return $('#ncn').focus();const tv=$('#nctel').value.trim(),tel=telN(tv);if(tv&&!tel){toast('Проверьте номер');return $('#nctel').focus()}if(t==='sup'){SUP.unshift({n,k:'raw',it:[],w:'что возит — не указано',r:0,t:'—',tel});S.base='sup'}else{const b=t==='shop'?'b2b':'b2c';PPL[b].unshift(t==='shop'?[n,n,'Магазин','—','новый контакт']:[n,'—','Клиент','—','новый контакт']);PPL[b][0].tel=tel;S.base=b}closeM();toast(`${n}: сохранили ${NC[t][1]}`);S.qk='';location.hash='base';return rerender()}
+ if(k==='tel'){const c=CTS[+a.dataset.i];modal('Номер WhatsApp: '+c.n,`<div class="card cb frm"><label>Номер<input id="telv" type="tel" inputmode="tel" value="${c.o.tel?telF(c.o.tel):''}" placeholder="0555 123 456"></label><button class="btn p" data-act="telok" data-i="${a.dataset.i}">Сохранить</button></div>`);return $('#telv').focus()}
+ if(k==='telok'){const v=$('#telv').value.trim(),d=telN(v);if(v&&!d){toast('Проверьте номер');return $('#telv').focus()}CTS[+a.dataset.i].o.tel=d;closeM();toast(d?'Номер сохранён: WhatsApp откроет чат сразу':'Номер убран');return rerender()}
  if(k==='pzgo'){const c=pzCalc(),d=Math.ceil(Math.ceil(c.all/c.n)/PKP.length);DT=DT.filter(t=>!t[4]);PKP.forEach(n=>DT.push(['Отдел производства',`${P[S.pz][0]}: ${m(d)} банок в день, с ${dLab(c.t1)}`,n,'n',1]));toast('Поручения раздали: 4 задачи появились на главной');return}
  if(k==='fxd'){P.g230[5]+=100;PADD.g230=(PADD.g230||0)+100;PK1.unshift(['Сунот','g230',100,0]);FX.push(['me','Сделал 100'],['',`Записал. Мёд горный 230 г: теперь ${P.g230[5]} на складе`]);toast('Остаток вырос на 100');return rerender()}
  if(k==='fxn'){REQ.unshift({t:'Крышки — 500 шт',w:'Сунот',d:'сейчас',u:1,k:'cons'});FX.push(['me','Не хватает крышек'],['red','Срочная заявка ушла в закуп, админу отправлено сообщение']);toast('Заявка горит красным в закупе и на главной');return rerender()}
@@ -1379,6 +1389,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ordq'&&OR8){const v=e.ta
 /* ---------- Ваши правки ---------- */
 // раздел, правка, что сделали, экран, id блока, роль модуля
 const ED=[
+['Правки 25 декабря','Клиентская база: клиенты и поставщики вместе','Фильтр, поиск, номер и WhatsApp у каждого.','base','b-people'],
 ['Скриншоты 24 декабря','План-факт: выбрать неделю, месяц, квартал','Справа список: любая прошлая неделя, месяц или квартал.','dashboard','b-pf'],
 ['Скриншоты 24 декабря','Продажи за прошлые месяцы с диаграммой','12 месяцев столбиками, выручка или прибыль.','dashboard','b-months'],
 ['Скриншоты 24 декабря','Все задачи одной таблицей по отделам','Рядом исполнитель, что сделал сегодня и что нет.','dashboard','b-tasks'],
@@ -1423,8 +1434,8 @@ const ED=[
 ['Встреча 21 декабря · Управление','Свои рубрики в документах','Кнопка «Новая рубрика».','docs','b-docs'],
 ['Встреча 21 декабря · Управление','«CRM и задачи» назвать «Задачи»','Переименовали.','crm','b-crm'],
 ];
-let ANS={};try{ANS=JSON.parse(localStorage.getItem('lavka-ans8')||'{}')}catch(e){}
-const saveAns=()=>{try{localStorage.setItem('lavka-ans8',JSON.stringify(ANS))}catch(e){}};
+let ANS={};try{ANS=JSON.parse(localStorage.getItem('lavka-ans8b')||'{}')}catch(e){}
+const saveAns=()=>{try{localStorage.setItem('lavka-ans8b',JSON.stringify(ANS))}catch(e){}};
 const ansText=()=>{const y=ED.map((e,i)=>[e,i]).filter(([,i])=>ANS[i]&&ANS[i].v==='y'),n=ED.map((e,i)=>[e,i]).filter(([,i])=>ANS[i]&&ANS[i].v==='n');return`Лавка мёда, ответ по макету\n\nВерно (${y.length}): ${y.map(([,i])=>i+1).join(', ')||'—'}\n\nПоправить (${n.length}):\n${n.map(([e,i])=>`${i+1}. ${e[1]}${ANS[i].t?' — '+ANS[i].t:''}`).join('\n')||'—'}`};
 function vEdits(){const g=[...new Set(ED.map(e=>e[0]))],n=Object.values(ANS).filter(a=>a.v).length;
  return head('Ваши правки','Нажмите «Показать» — откроется нужный экран, и новое место будет подсвечено. Потом отметьте, верно или нет.')+
